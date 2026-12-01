@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.deps import get_current_user, require_roles
+from app.core.deps import require_roles
 from app.core.response import ok
 from app.models.enums import UserRole
 from app.models.user import User
@@ -21,7 +21,7 @@ router = APIRouter(prefix='/wishes', tags=['心愿菜单'])
 @router.post('', summary='提交心愿菜单')
 def create_wish(
     payload: WishIn,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(UserRole.STAFF)),
     db: Session = Depends(get_db),
 ) -> dict:
     wish_service.create(db, user, payload.dish_name, payload.reason)
@@ -29,7 +29,10 @@ def create_wish(
 
 
 @router.get('/mine', summary='我的心愿菜单')
-def my_wishes(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
+def my_wishes(
+    user: User = Depends(require_roles(UserRole.STAFF)),
+    db: Session = Depends(get_db),
+) -> dict:
     return ok([dump(item) for item in wish_service.mine(db, user)])
 
 

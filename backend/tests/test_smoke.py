@@ -9,12 +9,13 @@ from datetime import date, timedelta
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.utils.date_utils import today_cn
 
 STAFF_PHONE = '13800000003'
 STAFF2_PHONE = '13800000004'
 ADMIN_PHONE = '13800000001'
 
-TODAY = date.today()
+TODAY = today_cn()
 CUR_MONDAY = TODAY - timedelta(days=TODAY.weekday())
 NEXT_MONDAY = CUR_MONDAY + timedelta(days=7)
 LAST_MONDAY = CUR_MONDAY - timedelta(days=7)
@@ -305,7 +306,7 @@ def test_rating_available_excludes_rated() -> None:
     with _client() as client:
         admin = _admin_headers(client)
         staff = _login(client, STAFF_PHONE)
-        menu_id = _create_past_menu(client, admin, LAST_MONDAY + timedelta(days=1))
+        menu_id = _create_past_menu(client, admin, LAST_MONDAY + timedelta(days=2))
 
         before = client.get('/api/ratings/available', headers=staff).json()
         assert menu_id in {item['menuId'] for item in before['data']}
@@ -358,7 +359,7 @@ def test_rating_must_be_half_step() -> None:
 
 # ===== 投票 =====
 
-def test_vote_per_day_and_editable() -> None:
+def test_vote_weekly_and_editable() -> None:
     with _client() as client:
         admin = _admin_headers(client)
         staff = _login(client, STAFF_PHONE)
@@ -367,25 +368,38 @@ def test_vote_per_day_and_editable() -> None:
         _create_past_menu(client, admin, monday, [6, 7, 9])
         _create_past_menu(client, admin, tuesday, [8, 9])
 
-        assert client.post('/api/votes', json={'date': monday.isoformat(), 'dishIds': [6, 7]}, headers=staff).json()['code'] == 0
-        assert client.post('/api/votes', json={'date': tuesday.isoformat(), 'dishIds': [8]}, headers=staff).json()['code'] == 0
+        # 同一周内可跨天多选，一次按周提交
+        assert client.post(
+            '/api/votes',
+            json={'startDate': monday.isoformat(), 'dishIds': [6, 7, 8]},
+            headers=staff,
+        ).json()['code'] == 0
 
         mine = client.get('/api/votes/mine', params={'startDate': monday.isoformat()}, headers=staff).json()
-        records = {item['date']: item for item in mine['data']}
-        assert records[monday.isoformat()]['dishIds'] == [6, 7]
-        assert records[monday.isoformat()]['dishes'] == ['红烧肉', '清炒时蔬']
-        assert records[tuesday.isoformat()]['dishIds'] == [8]
+        assert len(mine['data']) == 1
+        assert mine['data'][0]['weekStart'] == monday.isoformat()
+        assert mine['data'][0]['dishIds'] == [6, 7, 8]
+        assert mine['data'][0]['dishes'] == ['红烧肉', '清炒时蔬', '番茄炒蛋']
 
-        # 同一天再次提交会覆盖
-        assert client.post('/api/votes', json={'date': monday.isoformat(), 'dishIds': [9]}, headers=staff).json()['code'] == 0
+        # 周投票的已投菜品要在整周面板中回显，而不是只出现在周一
+        board = client.get(
+            '/api/votes/board',
+            params={'startDate': monday.isoformat()},
+            headers=staff,
+        ).json()['data']
+        assert all(day['votedDishIds'] == [6, 7, 8] for day in board)
+
+        # 再次提交覆盖整周，而不是只覆盖某一天
+        assert client.post(
+            '/api/votes',
+            json={'startDate': tuesday.isoformat(), 'dishIds': [9]},
+            headers=staff,
+        ).json()['code'] == 0
         mine2 = client.get('/api/votes/mine', params={'startDate': monday.isoformat()}, headers=staff).json()
-        records2 = {item['date']: item for item in mine2['data']}
-        assert records2[monday.isoformat()]['dishIds'] == [9]
-        # 另一天不受影响
-        assert records2[tuesday.isoformat()]['dishIds'] == [8]
+        assert mine2['data'][0]['dishIds'] == [9]
 
 
-def test_vote_same_dish_on_different_days() -> None:
+def test_vote_same_dish_once_per_week() -> None:
     with _client() as client:
         admin = _admin_headers(client)
         staff = _login(client, STAFF_PHONE)
@@ -394,13 +408,19 @@ def test_vote_same_dish_on_different_days() -> None:
         _create_past_menu(client, admin, wednesday, [6])
         _create_past_menu(client, admin, thursday, [6])
 
-        assert client.post('/api/votes', json={'date': wednesday.isoformat(), 'dishIds': [6]}, headers=staff).json()['code'] == 0
-        assert client.post('/api/votes', json={'date': thursday.isoformat(), 'dishIds': [6]}, headers=staff).json()['code'] == 0
+        # 同一道菜出现在周三、周四，也只在周投票中计一次
+        body = client.post(
+            '/api/votes',
+            json={'startDate': wednesday.isoformat(), 'dishIds': [6, 6]},
+            headers=staff,
+        ).json()
+        assert body['code'] == 0
 
         mine = client.get('/api/votes/mine', params={'startDate': wednesday.isoformat()}, headers=staff).json()
-        records = {item['date']: item for item in mine['data']}
-        assert records[wednesday.isoformat()]['dishIds'] == [6]
-        assert records[thursday.isoformat()]['dishIds'] == [6]
+        assert mine['data'][0]['weekStart'] == LAST_MONDAY.isoformat()
+        assert mine['data'][0]['dishIds'] == [6]
+        stats = client.get('/api/votes/stats', params={'startDate': LAST_MONDAY.isoformat()}, headers=admin).json()
+        assert next(item for item in stats['data'] if item['dishId'] == 6)['count'] == 1
 
 
 def test_vote_board_marks_finished_and_locks_future() -> None:
@@ -427,7 +447,7 @@ def test_vote_board_marks_finished_and_locks_future() -> None:
         future_dish_id = next_weekly['data']['days'][0]['meals']['lunch']['dishes'][0]['id']
         body = client.post(
             '/api/votes',
-            json={'date': NEXT_MONDAY.isoformat(), 'dishIds': [future_dish_id]},
+            json={'startDate': NEXT_MONDAY.isoformat(), 'dishIds': [future_dish_id]},
             headers=staff,
         ).json()
         assert body['code'] == 2001
@@ -439,7 +459,7 @@ def test_vote_invalid_dish() -> None:
         staff = _login(client, STAFF_PHONE)
         body = client.post(
             '/api/votes',
-            json={'date': CUR_MONDAY.isoformat(), 'dishIds': [9999]},
+            json={'startDate': CUR_MONDAY.isoformat(), 'dishIds': [9999]},
             headers=staff,
         ).json()
         assert body['code'] == 2001

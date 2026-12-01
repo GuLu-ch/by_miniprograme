@@ -116,6 +116,7 @@ def reset_password(db: Session, user_id: int, password: str) -> None:
     if user.role not in (UserRole.ADMIN, UserRole.CHEF):
         raise bad_request(2001, '该用户不是后台账号，无需密码')
     user.password_hash = hash_password(password)
+    user.token_version = int(user.token_version or 0) + 1
     db.commit()
     logger.info('重置密码 id=%s', user_id)
 
@@ -126,6 +127,8 @@ def set_active(db: Session, user_id: int, is_active: bool) -> None:
     if not user:
         raise not_found('用户不存在')
     user.is_active = is_active
+    # 停用或重新启用时让旧 token 失效，避免停用前的凭证在恢复后被复用
+    user.token_version = int(user.token_version or 0) + 1
     db.commit()
     logger.info('账号状态 id=%s is_active=%s', user_id, is_active)
 
@@ -138,5 +141,6 @@ def unbind_openid(db: Session, user_id: int) -> None:
     if not user.openid:
         raise bad_request(2001, '该用户尚未绑定微信')
     user.openid = None
+    user.token_version = int(user.token_version or 0) + 1
     db.commit()
     logger.info('解绑微信 id=%s', user_id)

@@ -64,6 +64,7 @@ class WishStatus:
     """心愿菜单状态"""
 
     PENDING = 'pending'
+    READ = 'read'
     ADOPTED = 'adopted'
     REJECTED = 'rejected'
 

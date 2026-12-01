@@ -16,6 +16,7 @@ from app.core.exceptions import bad_request
 from app.models.canteen import Dish, MealMenu, MenuItem
 from app.models.enums import MealType
 from app.models.user import User
+from app.services import menu_service
 from app.utils.date_utils import is_weekend
 
 logger = logging.getLogger(__name__)
@@ -129,6 +130,9 @@ def import_week(db: Session, user: User, monday: date, content: bytes) -> dict[s
             db.flush()
             created += 1
 
+        # Excel 中该餐次为空时同样禁止清空已有预约的菜单
+        if not dish_names:
+            menu_service.ensure_menu_can_clear(db, menu)
         menu.items.clear()
         for index, dish_name in enumerate(dict.fromkeys(dish_names)):
             dish = db.query(Dish).filter(Dish.name == dish_name).first()

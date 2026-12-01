@@ -8,17 +8,29 @@ from datetime import date, timedelta
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.utils.date_utils import today_cn
 
 STAFF_PHONE = '13800000003'  # 张三，研发部
 STAFF2_PHONE = '13800000004'  # 李四，市场部
 FEMALE_PHONE = '13800000005'  # 王五，行政部，女性
 ADMIN_PHONE = '13800000001'
 
-TODAY = date.today()
+TODAY = today_cn()
 MONDAY = TODAY - timedelta(days=TODAY.weekday())
 WEEK_KEY = f'{MONDAY.isocalendar().year}-W{MONDAY.isocalendar().week:02d}'
 MONTH = TODAY.strftime('%Y-%m')
-IMAGE = 'http://localhost:8000/uploads/test.jpg'
+PNG = b'\x89PNG\r\n\x1a\n' + b'test-image'
+
+
+def _upload(client: TestClient, headers: dict[str, str], name: str = 'test.png') -> str:
+    """通过真实上传接口创建图片，返回可提交的 URL。"""
+    response = client.post(
+        '/api/uploads',
+        files={'file': (name, PNG, 'image/png')},
+        headers=headers,
+    ).json()
+    assert response['code'] == 0, response
+    return response['data']['url']
 
 
 def _client() -> TestClient:
@@ -51,9 +63,11 @@ def test_exercise_checkin_and_review() -> None:
     with _client() as client:
         staff = _login(client, STAFF_PHONE)
         admin = _admin(client)
+        image = _upload(client, staff)
 
         tasks = client.get('/api/exercise-tasks', headers=staff).json()['data']
-        task_id = next(item['id'] for item in tasks if item['title'] == '每周运动打卡')
+        task = next(item for item in tasks if item['title'] == '每周运动打卡')
+        task_id = task['id']
 
         created = client.post(
             '/api/exercise-checkins',
@@ -65,7 +79,7 @@ def test_exercise_checkin_and_review() -> None:
                 'endHour': 20,
                 'calories': 320,
                 'distanceKm': 5.5,
-                'imageUrls': [IMAGE],
+                'imageUrls': [image],
             },
             headers=staff,
         ).json()
@@ -77,7 +91,7 @@ def test_exercise_checkin_and_review() -> None:
         assert record['startHour'] == 18
         assert record['endHour'] == 20
         assert record['distanceKm'] == 5.5
-        assert record['imageUrls'] == [IMAGE]
+        assert record['imageUrls'] == [image]
         assert record['status'] == 'pending'
         assert record['taskTitle'] == '每周运动打卡'
 
@@ -95,7 +109,7 @@ def test_exercise_checkin_and_review() -> None:
 def test_exercise_checkin_multiple_images() -> None:
     with _client() as client:
         staff = _login(client, STAFF_PHONE)
-        urls = [IMAGE, IMAGE.replace('test.jpg', 'test2.jpg')]
+        urls = [_upload(client, staff, 'first.png'), _upload(client, staff, 'second.png')]
         body = client.post(
             '/api/exercise-checkins',
             json={
@@ -144,7 +158,7 @@ def test_exercise_checkin_invalid_hour_range() -> None:
                 'startHour': 20,
                 'endHour': 18,
                 'calories': 100,
-                'imageUrls': [IMAGE],
+                'imageUrls': [_upload(client, staff)],
             },
             headers=staff,
         ).json()
@@ -187,7 +201,7 @@ def test_leave_flow_and_duplicate() -> None:
 
         mine = client.get('/api/leave/mine', headers=female).json()
         assert mine['data'][0]['status'] == 'pending'
-        assert mine['data'][0]['month'] == MONTH
+        assert mine['data'][0]['month'] == MONDAY.strftime('%Y-%m')
 
 
 def test_leave_longer_than_week_rejected() -> None:
@@ -212,10 +226,11 @@ def test_quarterly_tasks_and_checkin() -> None:
         assert tasks['code'] == 0
         assert len(tasks['data']) >= 3
         task = tasks['data'][0]
+        image = _upload(client, staff)
 
         created = client.post(
             '/api/task-checkins',
-            json={'quarterlyTaskId': task['id'], 'imageUrls': [IMAGE], 'remark': '完成'},
+            json={'quarterlyTaskId': task['id'], 'imageUrls': [image], 'remark': '完成'},
             headers=staff,
         ).json()
         assert created['code'] == 0
@@ -243,12 +258,13 @@ def test_certificate_flow() -> None:
     with _client() as client:
         staff = _login(client, STAFF_PHONE)
         admin = _admin(client)
+        images = [_upload(client, staff, 'cert1.png'), _upload(client, staff, 'cert2.png')]
 
         created = client.post(
             '/api/certificates',
             json={
                 'certificateName': '公共营养师',
-                'imageUrls': [IMAGE, IMAGE.replace('test.jpg', 'cert2.jpg')],
+                'imageUrls': images,
                 'issuedDate': '2026-06-01',
                 'issuer': '人社部',
             },
@@ -321,7 +337,7 @@ def test_checkin_rejects_unknown_sport_type() -> None:
                 'startHour': 18,
                 'endHour': 19,
                 'calories': 100,
-                'imageUrls': [IMAGE],
+                'imageUrls': [_upload(client, staff)],
             },
             headers=staff,
         ).json()

@@ -3,7 +3,7 @@ system.py —— 系统设置模型
 键值对存储，预置键见 doc/数据库设计.md 第 5.1 节。
 """
 
-from sqlalchemy import Column, DateTime, Integer, String
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
 
 from app.core.database import Base
 from app.utils.date_utils import now_cn
@@ -30,3 +30,14 @@ class SystemSetting(Base):
     value = Column(String(500), nullable=False)
     description = Column(String(200))
     updated_at = Column(DateTime, nullable=False, default=now_cn, onupdate=now_cn)
+
+
+class UploadedFile(Base):
+    """上传文件归属记录，用于禁止提交不属于当前用户的图片地址。"""
+
+    __tablename__ = 'uploaded_files'
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey('users.id'), nullable=False, index=True)
+    filename = Column(String(80), unique=True, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=now_cn)

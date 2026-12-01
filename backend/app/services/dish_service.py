@@ -7,7 +7,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import bad_request, not_found
-from app.models.canteen import Dish, MenuItem
+from app.models.canteen import Dish, DishVote, MenuItem
 from app.schemas.canteen import DishIn, DishOut
 
 logger = logging.getLogger(__name__)
@@ -63,6 +63,9 @@ def delete_dish(db: Session, dish_id: int) -> None:
     used = db.query(MenuItem).filter(MenuItem.dish_id == dish_id).count()
     if used:
         raise bad_request(2001, '该菜品已被菜单引用，无法删除')
+    voted = db.query(DishVote).filter(DishVote.dish_id == dish_id).count()
+    if voted:
+        raise bad_request(2001, '该菜品已有历史投票，无法删除')
     db.delete(dish)
     db.commit()
     logger.info('删除菜品 id=%s', dish_id)

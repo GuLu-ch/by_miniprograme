@@ -59,7 +59,13 @@ class ProfileIn(CamelModel):
     """首次登录完善信息入参"""
 
     gender: str = Field(pattern='^(male|female)$')
-    avatar_url: str | None = None
+    avatar_url: str | None = Field(default=None, max_length=500)
+
+
+class AvatarIn(CamelModel):
+    """单独修改头像，不影响性别等资料"""
+
+    avatar_url: str = Field(min_length=1, max_length=500)
 
 
 class TasteIn(CamelModel):

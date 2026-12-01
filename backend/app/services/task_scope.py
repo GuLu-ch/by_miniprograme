@@ -5,9 +5,10 @@ task_scope.py —— 任务可见范围与部门关联
 
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import bad_request
 from app.models.checkin import TaskDepartment
 from app.models.enums import UserRole
-from app.models.user import User
+from app.models.user import Department, User
 
 
 def department_map(db: Session, task_type: str) -> dict[int, set[int]]:
@@ -49,10 +50,20 @@ def filter_visible(db: Session, user: User, task_type: str, tasks: list) -> list
 
 
 def set_departments(db: Session, task_type: str, task_id: int, department_ids: list[int]) -> None:
-    """覆盖设置任务的目标部门（空列表 = 全部部门）"""
+    """覆盖设置任务的目标部门（空列表 = 全部部门），写入前校验部门真实存在"""
+    unique_ids = list(dict.fromkeys(department_ids))
+    if unique_ids:
+        existing = {
+            row.id
+            for row in db.query(Department.id).filter(Department.id.in_(unique_ids)).all()
+        }
+        invalid = [item for item in unique_ids if item not in existing]
+        if invalid:
+            raise bad_request(2001, f'存在无效的部门 ID：{invalid[0]}')
+
     db.query(TaskDepartment).filter(
         TaskDepartment.task_type == task_type,
         TaskDepartment.task_id == task_id,
     ).delete()
-    for department_id in dict.fromkeys(department_ids):
+    for department_id in unique_ids:
         db.add(TaskDepartment(task_type=task_type, task_id=task_id, department_id=department_id))

@@ -12,7 +12,8 @@ from app.models.enums import ReviewStatus
 from app.models.user import User
 from app.schemas.checkin import QuarterlyTaskIn, QuarterlyTaskOut, TaskCheckinIn, TaskCheckinOut
 from app.services import task_scope
-from app.utils.images import dump_images, load_images
+from app.utils.date_utils import now_cn, today_cn
+from app.utils.images import dump_images, load_images, validate_owned_images
 
 logger = logging.getLogger(__name__)
 
@@ -107,8 +108,14 @@ def create_checkin(db: Session, user: User, payload: TaskCheckinIn) -> None:
     task = db.get(QuarterlyTask, payload.quarterly_task_id)
     if not task:
         raise not_found('任务不存在')
+    if not task.is_active:
+        raise bad_request(2001, '该任务已停用')
     if not task_scope.is_task_visible(db, user, 'quarterly', task.id):
         raise bad_request(2010, '该任务未发布给你的部门')
+    today = today_cn()
+    if not (task.start_date <= today <= task.end_date):
+        raise bad_request(2001, '当前日期不在任务有效期内')
+    validate_owned_images(db, user, payload.image_urls)
 
     db.add(
         TaskCheckin(
@@ -148,12 +155,22 @@ def list_for_review(
     return total, [_checkin_out(checkin, name) for checkin, name in rows]
 
 
-def review_checkin(db: Session, checkin_id: int, status: str, reject_reason: str | None) -> None:
-    """审核任务打卡"""
+def review_checkin(
+    db: Session,
+    checkin_id: int,
+    status: str,
+    reject_reason: str | None,
+    reviewer_id: int,
+) -> None:
+    """审核任务打卡；已审核记录不允许重复覆盖"""
     checkin = db.get(TaskCheckin, checkin_id)
     if not checkin:
         raise not_found('打卡记录不存在')
+    if checkin.status != ReviewStatus.PENDING:
+        raise bad_request(2001, '该打卡记录已审核，不能重复审核')
     checkin.status = status
     checkin.reject_reason = reject_reason if status == ReviewStatus.REJECTED else None
-    logger.info('审核任务打卡 id=%s status=%s', checkin_id, status)
+    checkin.reviewed_by = reviewer_id
+    checkin.reviewed_at = now_cn()
+    logger.info('审核任务打卡 id=%s status=%s reviewer=%s', checkin_id, status, reviewer_id)
     db.commit()

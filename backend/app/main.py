@@ -13,6 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api import (
     auth,
@@ -65,10 +66,13 @@ def _safe_query(request: Request) -> str:
 async def lifespan(_app: FastAPI):
     """启动：初始化日志、建表、写入演示数据"""
     setup_logging()
-    logger.info('应用启动：%s', settings.app_name)
+    settings.validate_production()
+    logger.info('应用启动：%s | 环境：%s', settings.app_name, settings.app_env)
     logger.info('数据库：%s | 上传目录：%s | 微信模拟：%s', settings.db_file, settings.upload_path, settings.use_mock_wx)
     init_db()
-    seed_data()
+    # 演示数据仅用于本地开发和自动化测试，正式环境不得写入
+    if settings.seed_demo_data:
+        seed_data()
     settings.upload_path.mkdir(parents=True, exist_ok=True)
     logger.info('数据库与演示数据初始化完成')
     yield
@@ -85,8 +89,8 @@ app = FastAPI(
 # 开发阶段允许跨域，便于后台管理端联调
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=['*'],
-    allow_credentials=True,
+    allow_origins=settings.allowed_origins,
+    allow_credentials=False,
     allow_methods=['*'],
     allow_headers=['*'],
 )
@@ -160,6 +164,16 @@ async def handle_validation_error(request: Request, exc: RequestValidationError)
     detail = f'{location} {first.get("msg", "")}'.strip()
     logger.warning('参数校验失败 %s %s: %s', request.method, request.url.path, detail)
     return fail(2001, f'参数校验失败：{detail}', 400)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def handle_http_exception(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+    """未匹配路由、方法不允许等框架错误也使用统一响应结构。"""
+    code_map = {401: 1001, 403: 1002, 404: 1003}
+    code = code_map.get(exc.status_code, 2001 if exc.status_code < 500 else 5000)
+    message = '资源不存在' if exc.status_code == 404 else str(exc.detail)
+    logger.warning('HTTP 异常 %s %s status=%s', request.method, request.url.path, exc.status_code)
+    return fail(code, message, exc.status_code)
 
 
 @app.exception_handler(Exception)

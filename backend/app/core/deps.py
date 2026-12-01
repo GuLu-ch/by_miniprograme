@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.exceptions import forbidden, unauthorized
-from app.core.security import decode_token
+from app.core.security import decode_token_details
 from app.models.user import User
 
 
@@ -20,12 +20,16 @@ def get_current_user(
     if not authorization or not authorization.startswith('Bearer '):
         raise unauthorized()
 
-    user_id = decode_token(authorization[7:].strip())
-    if user_id is None:
+    details = decode_token_details(authorization[7:].strip())
+    if details is None:
         raise unauthorized()
+    user_id, token_version = details
 
     user = db.get(User, user_id)
     if not user or not user.is_active:
+        raise unauthorized()
+    # 改密、重置密码或解绑微信后版本号递增，旧 token 立即失效
+    if int(user.token_version or 0) != token_version:
         raise unauthorized()
     return user
 

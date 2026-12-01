@@ -18,6 +18,8 @@ class CamelModel(BaseModel):
         alias_generator=to_camel,
         populate_by_name=True,
         from_attributes=True,
+        # 所有字符串先去除首尾空白，再进行非空和长度校验，避免纯空格绕过必填
+        str_strip_whitespace=True,
     )
 
 

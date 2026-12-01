@@ -2,9 +2,9 @@
 canteen.py —— 食堂模块 Schema
 """
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from app.schemas.common import CamelModel
 
@@ -175,17 +175,43 @@ class RatingDayOut(CamelModel):
     meals: dict[str, RatingMealOut | None] = Field(default_factory=dict)
 
 
-class VoteIn(CamelModel):
-    """提交某天的菜品投票（覆盖该天已有投票）"""
+class RatingReasonOut(CamelModel):
+    """低分评价原因（后台统计用，不含员工身份）"""
 
+    rating: float
+    reason: str
+
+
+class RatingStatOut(CamelModel):
+    """某一餐次的评价统计"""
+
+    menu_id: int
     date: date
+    meal_type: str
+    dishes: list[str] = Field(default_factory=list)
+    rating_count: int = 0
+    average_rating: float | None = None
+    low_score_count: int = 0
+    reasons: list[RatingReasonOut] = Field(default_factory=list)
+
+
+class VoteIn(CamelModel):
+    """提交某一周的菜品投票（覆盖该周已有投票）"""
+
+    start_date: date
     dish_ids: list[int] = Field(default_factory=list)
+
+    @field_validator('start_date')
+    @classmethod
+    def normalize_to_monday(cls, value: date) -> date:
+        """允许传该周任意一天，服务层统一归一到周一"""
+        return value - timedelta(days=value.weekday())
 
 
 class VoteRecordOut(CamelModel):
-    """我的投票记录（按天）"""
+    """我的投票记录（按周）"""
 
-    date: date
+    week_start: date
     dish_ids: list[int] = Field(default_factory=list)
     dishes: list[str] = Field(default_factory=list)
 

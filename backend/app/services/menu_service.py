@@ -114,8 +114,26 @@ def set_daily_menu(db: Session, user: User, day: date, meal_type: str, dish_ids:
         db.add(menu)
         db.flush()
 
+    # 已有预约时禁止清空菜单，否则员工看不到餐次但统计仍计入备餐
+    if not unique_ids:
+        ensure_menu_can_clear(db, menu)
+
     # 整体替换：清空旧明细后按顺序重建
     menu.items.clear()
     for index, dish_id in enumerate(unique_ids):
         menu.items.append(MenuItem(dish_id=dish_id, sort_order=index))
     db.commit()
+
+
+def ensure_menu_can_clear(db: Session, menu: MealMenu) -> None:
+    """菜单即将被清空时，检查是否仍有有效预约。"""
+    booked = (
+        db.query(MealReservation)
+        .filter(
+            MealReservation.meal_menu_id == menu.id,
+            MealReservation.status == ReservationStatus.BOOKED,
+        )
+        .count()
+    )
+    if booked:
+        raise bad_request(2001, f'该餐次已有 {booked} 人预约，不能清空菜单')

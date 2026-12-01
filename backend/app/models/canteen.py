@@ -95,17 +95,17 @@ class MealRating(Base):
 
 
 class DishVote(Base):
-    """菜品投票（按天记录，同一用户同一天可投多道菜）"""
+    """菜品投票（按周记录；同一用户在同一周对同一道菜只能投一票）"""
 
     __tablename__ = 'dish_votes'
-    __table_args__ = (UniqueConstraint('user_id', 'dish_id', 'vote_date', name='uq_vote_user_dish_date'),)
+    __table_args__ = (UniqueConstraint('user_id', 'dish_id', 'week_key', name='uq_vote_user_dish_week'),)
 
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('users.id'), nullable=False)
     dish_id = Column(Integer, ForeignKey('dishes.id'), nullable=False)
-    # 投票对应的就餐日期，如 2026-12-02
+    # 记录该周周一日期，对外统一通过 startDate 表示一周
     vote_date = Column(Date, nullable=False, index=True)
-    # ISO 周标识，如 2026-W49（冗余存储，便于按周统计）
+    # ISO 周标识，如 2026-W49（唯一约束与统计依据）
     week_key = Column(String(10), nullable=False, index=True)
     created_at = Column(DateTime, nullable=False, default=now_cn)
 

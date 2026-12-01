@@ -6,9 +6,10 @@ import logging
 from datetime import timedelta
 
 from sqlalchemy import func
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import bad_request, not_found
+from app.core.exceptions import ApiException, bad_request, not_found
 from app.models.canteen import MealMenu, MealReservation
 from app.models.enums import MealType, ReservationStatus
 from app.models.user import User
@@ -43,15 +44,20 @@ def reserve(db: Session, user: User, menu_id: int, action: str) -> None:
 
     if action == 'book':
         _check_bookable(db, menu)
-        record = (
-            db.query(MealReservation)
-            .filter(MealReservation.user_id == user.id, MealReservation.meal_menu_id == menu_id)
-            .first()
+        # SQLite 原子 upsert：并发双击也不会返回 500，最终状态均为 booked
+        statement = (
+            sqlite_insert(MealReservation)
+            .values(
+                user_id=user.id,
+                meal_menu_id=menu_id,
+                status=ReservationStatus.BOOKED,
+            )
+            .on_conflict_do_update(
+                index_elements=['user_id', 'meal_menu_id'],
+                set_={'status': ReservationStatus.BOOKED},
+            )
         )
-        if record:
-            record.status = ReservationStatus.BOOKED
-        else:
-            db.add(MealReservation(user_id=user.id, meal_menu_id=menu_id, status=ReservationStatus.BOOKED))
+        db.execute(statement)
     else:
         _check_cancellable(db, menu)
         record = (
@@ -74,9 +80,9 @@ def reserve_batch(db: Session, user: User, menu_ids: list[int]) -> BatchReservat
         try:
             reserve(db, user, menu_id, 'book')
             success.append(menu_id)
-        except Exception as exc:  # noqa: BLE001 - 批量场景需收集每一项的错误
-            code = getattr(exc, 'code', 2001)
-            failed.append(BatchFailedOut(menu_id=menu_id, code=code))
+        except ApiException as exc:
+            # 仅收集业务失败；数据库等系统异常必须向上抛出，不能伪装成预约失败
+            failed.append(BatchFailedOut(menu_id=menu_id, code=exc.code))
     return BatchReservationOut(success=success, failed=failed)
 
 

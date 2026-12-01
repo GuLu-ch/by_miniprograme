@@ -9,11 +9,12 @@ auth_service.py —— 登录与用户信息
 import logging
 import time
 
+from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import ApiException, bad_request, forbidden, not_found
-from app.core.security import create_token, decode_token, hash_password, verify_password
+from app.core.security import create_token, decode_token_details, hash_password, verify_password
 from app.models.enums import UserRole
 from app.models.user import Department, User
 from app.schemas.auth import DepartmentOut, LoginOut, UserOut
@@ -70,7 +71,11 @@ def login_by_wechat(db: Session, code: str, phone: str) -> LoginOut:
     if cached is not None:
         cached_user_id, _ = cached
         if cached_user_id == user.id:
-            return LoginOut(token=create_token(user.id), user=to_user_out(user), is_first_login=user.gender is None)
+            return LoginOut(
+                token=create_token(user.id, user.token_version or 0),
+                user=to_user_out(user),
+                is_first_login=user.gender is None,
+            )
         # 同 code 换了手机号：微信侧会拒绝，这里直接按正常流程走，由微信接口返回错误
 
     openid = code_to_openid(code, phone)
@@ -88,22 +93,35 @@ def login_by_wechat(db: Session, code: str, phone: str) -> LoginOut:
     is_first_login = user.gender is None
 
     if not user.openid:
-        user.openid = openid
-        try:
-            db.commit()
-        except IntegrityError as exc:
-            # 并发绑定同一手机号：唯一约束兜底，回滚后按已绑定逻辑提示
+        # 条件更新保证同一手机号只能被第一个微信成功绑定，避免并发覆盖
+        result = db.execute(
+            update(User)
+            .where(User.id == user.id, User.openid.is_(None))
+            .values(openid=openid)
+        )
+        if result.rowcount == 0:
             db.rollback()
             db.refresh(user)
             if user.openid and user.openid != openid:
-                raise bad_request(2003, '该手机号刚刚被其他微信绑定，请刷新后重试') from exc
-            raise ApiException(2001, '登录冲突，请重试') from exc
+                raise bad_request(2003, '该手机号刚刚被其他微信绑定，请刷新后重试')
+            raise ApiException(2001, '登录冲突，请重试')
+        try:
+            db.commit()
+        except IntegrityError as exc:
+            # 同一微信并发绑定其他手机号：openid 唯一约束兜底
+            db.rollback()
+            db.refresh(user)
+            raise bad_request(2004, '当前微信刚刚绑定了其他手机号，请刷新后重试') from exc
         db.refresh(user)
 
     _code_cache[code] = (user.id, time.time())
     logger.info('微信登录成功 user_id=%s phone=%s first_login=%s', user.id, mask_phone(phone), is_first_login)
 
-    return LoginOut(token=create_token(user.id), user=to_user_out(user), is_first_login=is_first_login)
+    return LoginOut(
+        token=create_token(user.id, user.token_version or 0),
+        user=to_user_out(user),
+        is_first_login=is_first_login,
+    )
 
 
 def login_by_admin(db: Session, account: str, password: str) -> LoginOut:
@@ -117,7 +135,11 @@ def login_by_admin(db: Session, account: str, password: str) -> LoginOut:
         raise forbidden('账号已停用，请联系管理员')
 
     logger.info('后台登录成功 user_id=%s role=%s account=%s', user.id, user.role, mask_phone(account))
-    return LoginOut(token=create_token(user.id), user=to_user_out(user), is_first_login=False)
+    return LoginOut(
+        token=create_token(user.id, user.token_version or 0),
+        user=to_user_out(user),
+        is_first_login=False,
+    )
 
 
 def change_password(db: Session, user: User, old_password: str, new_password: str) -> None:
@@ -125,6 +147,8 @@ def change_password(db: Session, user: User, old_password: str, new_password: st
     if not verify_password(old_password, user.password_hash):
         raise bad_request(2001, '原密码错误')
     user.password_hash = hash_password(new_password)
+    # 修改密码后使该账号此前签发的 token 全部失效
+    user.token_version = int(user.token_version or 0) + 1
     db.commit()
     logger.info('修改密码 user_id=%s', user.id)
 
@@ -144,10 +168,11 @@ def assign_departments(db: Session, user: User, department_ids: list[int]) -> No
 
 def verify_token_user(db: Session, token: str) -> User | None:
     """校验 token 并返回用户（供需要二次校验的场景使用）"""
-    user_id = decode_token(token)
-    if user_id is None:
+    details = decode_token_details(token)
+    if details is None:
         return None
+    user_id, token_version = details
     user = db.get(User, user_id)
-    if not user or not user.is_active:
+    if not user or not user.is_active or int(user.token_version or 0) != token_version:
         return None
     return user

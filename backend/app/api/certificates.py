@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.deps import get_current_user, require_roles
+from app.core.deps import require_roles
 from app.core.response import ok
 from app.models.enums import UserRole
 from app.models.user import User
@@ -21,7 +21,7 @@ router = APIRouter(prefix='/certificates', tags=['从业证书'])
 @router.post('', summary='提交证书')
 def create_certificate(
     payload: CertificateIn,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(UserRole.STAFF)),
     db: Session = Depends(get_db),
 ) -> dict:
     certificate_service.create(db, user, payload)
@@ -29,7 +29,10 @@ def create_certificate(
 
 
 @router.get('/mine', summary='我的证书')
-def my_certificates(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
+def my_certificates(
+    user: User = Depends(require_roles(UserRole.STAFF)),
+    db: Session = Depends(get_db),
+) -> dict:
     return ok([dump(item) for item in certificate_service.mine(db, user)])
 
 
@@ -49,8 +52,8 @@ def list_certificates(
 def review_certificate(
     certificate_id: int,
     payload: ReviewIn,
-    _user: User = Depends(require_roles(UserRole.ADMIN)),
+    user: User = Depends(require_roles(UserRole.ADMIN)),
     db: Session = Depends(get_db),
 ) -> dict:
-    certificate_service.review(db, certificate_id, payload.status, payload.reject_reason)
+    certificate_service.review(db, certificate_id, payload.status, payload.reject_reason, user.id)
     return ok()

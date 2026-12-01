@@ -13,6 +13,7 @@ from app.core.response import ok
 from app.models.enums import UserRole
 from app.models.user import TastePreference, User
 from app.schemas.auth import (
+    AvatarIn,
     PasswordResetIn,
     ProfileIn,
     TasteIn,
@@ -23,6 +24,7 @@ from app.schemas.auth import (
 )
 from app.schemas.common import dump
 from app.services import user_service
+from app.utils.images import validate_owned_images
 
 router = APIRouter(prefix='/users', tags=['用户'])
 
@@ -75,8 +77,22 @@ def update_profile(
     db: Session = Depends(get_db),
 ) -> dict:
     user.gender = payload.gender
-    if payload.avatar_url is not None:
+    if payload.avatar_url:
+        validate_owned_images(db, user, [payload.avatar_url])
         user.avatar_url = payload.avatar_url
+    db.commit()
+    return ok()
+
+
+@router.put('/me/avatar', summary='单独更新头像')
+def update_avatar(
+    payload: AvatarIn,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    """头像与性别解耦，避免未完善资料时误改性别"""
+    validate_owned_images(db, user, [payload.avatar_url])
+    user.avatar_url = payload.avatar_url
     db.commit()
     return ok()
 

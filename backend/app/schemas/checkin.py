@@ -4,7 +4,7 @@ checkin.py —— 打卡模块 Schema
 
 from datetime import date, datetime
 
-from pydantic import Field
+from pydantic import Field, field_validator, model_validator
 
 from app.schemas.common import CamelModel
 
@@ -37,6 +37,13 @@ class ExerciseTaskIn(CamelModel):
     target_value: int | None = Field(default=None, ge=1)
     department_ids: list[int] = Field(default_factory=list)
 
+    @model_validator(mode='after')
+    def validate_date_range(self) -> 'ExerciseTaskIn':
+        """任务结束日期不能早于开始日期"""
+        if self.end_date < self.start_date:
+            raise ValueError('结束日期不能早于开始日期')
+        return self
+
 
 class ExerciseTaskOut(CamelModel):
     """运动任务输出"""
@@ -47,6 +54,11 @@ class ExerciseTaskOut(CamelModel):
     end_date: date
     target_value: int | None = None
     department_ids: list[int] = Field(default_factory=list)
+    # 当前用户在该任务下的进度：已提交、待审核、通过、驳回分开展示
+    submitted_count: int = 0
+    pending_count: int = 0
+    approved_count: int = 0
+    rejected_count: int = 0
 
 
 # ===== 运动打卡 =====
@@ -63,6 +75,17 @@ class ExerciseCheckinIn(CamelModel):
     distance_km: float | None = Field(default=None, ge=0, le=1000)
     image_urls: list[str] = Field(min_length=1, max_length=9, description='打卡图片，1–9 张')
 
+    @field_validator('image_urls')
+    @classmethod
+    def validate_images(cls, values: list[str]) -> list[str]:
+        """图片地址不能为空或重复"""
+        cleaned = [value.strip() for value in values]
+        if any(not value for value in cleaned):
+            raise ValueError('图片地址不能为空')
+        if len(set(cleaned)) != len(cleaned):
+            raise ValueError('图片地址不能重复')
+        return cleaned
+
 
 class ExerciseCheckinOut(CamelModel):
     """运动打卡输出"""
@@ -78,6 +101,7 @@ class ExerciseCheckinOut(CamelModel):
     status: str
     reject_reason: str | None = None
     task_title: str | None = None
+    user_name: str | None = None
     created_at: datetime
 
 
@@ -98,6 +122,7 @@ class LeaveOut(CamelModel):
     start_date: date
     end_date: date
     status: str
+    reject_reason: str | None = None
     user_name: str | None = None
     created_at: datetime
 
@@ -115,6 +140,23 @@ class QuarterlyTaskIn(CamelModel):
     start_date: date
     end_date: date
     department_ids: list[int] = Field(default_factory=list)
+
+    @field_validator('month')
+    @classmethod
+    def validate_month(cls, value: str) -> str:
+        """校验真实存在的自然月，拒绝 2026-99 这类值"""
+        try:
+            datetime.strptime(value, '%Y-%m')
+        except ValueError as exc:
+            raise ValueError('月份格式应为 YYYY-MM') from exc
+        return value
+
+    @model_validator(mode='after')
+    def validate_date_range(self) -> 'QuarterlyTaskIn':
+        """任务结束日期不能早于开始日期"""
+        if self.end_date < self.start_date:
+            raise ValueError('结束日期不能早于开始日期')
+        return self
 
 
 class QuarterlyTaskOut(CamelModel):
@@ -139,6 +181,17 @@ class TaskCheckinIn(CamelModel):
     quarterly_task_id: int
     image_urls: list[str] = Field(min_length=1, max_length=9, description='打卡图片，1–9 张')
     remark: str | None = Field(default=None, max_length=200)
+
+    @field_validator('image_urls')
+    @classmethod
+    def validate_images(cls, values: list[str]) -> list[str]:
+        """图片地址不能为空或重复"""
+        cleaned = [value.strip() for value in values]
+        if any(not value for value in cleaned):
+            raise ValueError('图片地址不能为空')
+        if len(set(cleaned)) != len(cleaned):
+            raise ValueError('图片地址不能重复')
+        return cleaned
 
 
 class TaskCheckinOut(CamelModel):
@@ -166,6 +219,17 @@ class CertificateIn(CamelModel):
     issued_date: date | None = None
     issuer: str | None = Field(default=None, max_length=100)
 
+    @field_validator('image_urls')
+    @classmethod
+    def validate_images(cls, values: list[str]) -> list[str]:
+        """图片地址不能为空或重复"""
+        cleaned = [value.strip() for value in values]
+        if any(not value for value in cleaned):
+            raise ValueError('图片地址不能为空')
+        if len(set(cleaned)) != len(cleaned):
+            raise ValueError('图片地址不能重复')
+        return cleaned
+
 
 class CertificateOut(CamelModel):
     """证书输出"""
@@ -188,3 +252,10 @@ class ReviewIn(CamelModel):
 
     status: str = Field(pattern='^(approved|rejected)$')
     reject_reason: str | None = Field(default=None, max_length=200)
+
+    @model_validator(mode='after')
+    def validate_reject_reason(self) -> 'ReviewIn':
+        """驳回时必须填写具体原因"""
+        if self.status == 'rejected' and not self.reject_reason:
+            raise ValueError('驳回时必须填写原因')
+        return self

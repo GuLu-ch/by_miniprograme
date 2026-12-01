@@ -6,10 +6,12 @@ import logging
 
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import not_found
 from app.models.canteen import WishMenu
 from app.models.enums import WishStatus
 from app.models.user import User
 from app.schemas.canteen import WishOut
+from app.schemas.common import format_datetime
 
 logger = logging.getLogger(__name__)
 
@@ -58,7 +60,7 @@ def list_for_admin(db: Session, page: int, page_size: int) -> tuple[int, list[di
             'dishName': row.dish_name,
             'reason': row.reason,
             'status': row.status,
-            'createdAt': row.created_at.isoformat(),
+            'createdAt': format_datetime(row.created_at),
             'userName': user_name,
         }
         for row, user_name in rows
@@ -69,9 +71,10 @@ def list_for_admin(db: Session, page: int, page_size: int) -> tuple[int, list[di
 def update_status(db: Session, wish_id: int, status: str) -> None:
     """更新心愿状态（管理员查看后标记）"""
     row = db.get(WishMenu, wish_id)
-    if row:
-        row.status = status
-        db.commit()
-        logger.info('更新心愿状态 wish_id=%s status=%s', wish_id, status)
-    else:
-        logger.warning('更新心愿状态失败：不存在 wish_id=%s', wish_id)
+    if not row:
+        raise not_found('心愿菜单不存在')
+    if row.status in ('adopted', 'rejected') and status in ('pending', 'read'):
+        raise not_found('已处理的心愿菜单不能回退状态')
+    row.status = status
+    db.commit()
+    logger.info('更新心愿状态 wish_id=%s status=%s', wish_id, status)

@@ -3,7 +3,7 @@ api/departments.py —— 部门接口
 """
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
+from pydantic import Field
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db

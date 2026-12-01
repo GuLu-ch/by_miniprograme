@@ -6,12 +6,13 @@ import logging
 
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import not_found
+from app.core.exceptions import bad_request, not_found
 from app.models.checkin import Certificate
 from app.models.enums import ReviewStatus
 from app.models.user import User
 from app.schemas.checkin import CertificateIn, CertificateOut
-from app.utils.images import dump_images, load_images
+from app.utils.date_utils import now_cn
+from app.utils.images import dump_images, load_images, validate_owned_images
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +33,7 @@ def _out(certificate: Certificate, user_name: str | None = None) -> CertificateO
 
 def create(db: Session, user: User, payload: CertificateIn) -> None:
     """提交证书"""
+    validate_owned_images(db, user, payload.image_urls)
     db.add(
         Certificate(
             user_id=user.id,
@@ -71,12 +73,22 @@ def list_for_review(
     return total, [_out(certificate, name) for certificate, name in rows]
 
 
-def review(db: Session, certificate_id: int, status: str, reject_reason: str | None) -> None:
-    """审核证书"""
+def review(
+    db: Session,
+    certificate_id: int,
+    status: str,
+    reject_reason: str | None,
+    reviewer_id: int,
+) -> None:
+    """审核证书；已审核记录不允许重复覆盖"""
     certificate = db.get(Certificate, certificate_id)
     if not certificate:
         raise not_found('证书不存在')
+    if certificate.status != ReviewStatus.PENDING:
+        raise bad_request(2001, '该证书已审核，不能重复审核')
     certificate.status = status
     certificate.reject_reason = reject_reason if status == ReviewStatus.REJECTED else None
-    logger.info('审核证书 id=%s status=%s', certificate_id, status)
+    certificate.reviewed_by = reviewer_id
+    certificate.reviewed_at = now_cn()
+    logger.info('审核证书 id=%s status=%s reviewer=%s', certificate_id, status, reviewer_id)
     db.commit()

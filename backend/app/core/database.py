@@ -47,9 +47,9 @@ def get_db() -> Generator[Session, None, None]:
 def _migrate_schema() -> None:
     """
     建表前的一次性结构迁移。
-    - 旧版 dish_votes 按「周」记录，无法区分具体日期；新版按「天」记录。
+    - 旧版 dish_votes 曾按天记录；新版按周记录，同一道菜一周一票。
     - 旧版 exercise_checkins 用 morning/afternoon/evening 记录时段；新版用开始/结束小时。
-    开发阶段直接重建这些表（仅丢失测试数据）。
+    开发阶段允许重建结构；产生正式数据前必须切换 Alembic。
     """
     inspector = inspect(engine)
     tables = inspector.get_table_names()
@@ -77,6 +77,101 @@ def _migrate_schema() -> None:
         with engine.begin() as connection:
             connection.exec_driver_sql(f'ALTER TABLE {table} ADD COLUMN image_urls TEXT')
             connection.exec_driver_sql(f"UPDATE {table} SET image_urls = COALESCE(image_url, '')")
+
+    # 增量字段：开发库直接补列，避免 create_all 无法修改既有表。
+    # 正式环境引入 Alembic 后必须改为迁移脚本。
+    additions = {
+        'users': {
+            'token_version': 'INTEGER NOT NULL DEFAULT 0',
+        },
+        'exercise_checkins': {
+            'reviewed_by': 'INTEGER REFERENCES users(id)',
+            'reviewed_at': 'DATETIME',
+        },
+        'task_checkins': {
+            'reviewed_by': 'INTEGER REFERENCES users(id)',
+            'reviewed_at': 'DATETIME',
+        },
+        'certificates': {
+            'reviewed_by': 'INTEGER REFERENCES users(id)',
+            'reviewed_at': 'DATETIME',
+        },
+        'leave_applications': {
+            'reject_reason': 'VARCHAR(200)',
+            'reviewed_by': 'INTEGER REFERENCES users(id)',
+            'reviewed_at': 'DATETIME',
+        },
+    }
+    inspector = inspect(engine)
+    existing_tables = set(inspector.get_table_names())
+    for table, columns_to_add in additions.items():
+        if table not in existing_tables:
+            continue
+        existing_columns = {column['name'] for column in inspector.get_columns(table)}
+        for name, ddl in columns_to_add.items():
+            if name in existing_columns:
+                continue
+            with engine.begin() as connection:
+                connection.exec_driver_sql(f'ALTER TABLE {table} ADD COLUMN {name} {ddl}')
+
+    # 请假每月一次：旧库补唯一索引；若已有历史重复数据，保留数据并记录告警。
+    if 'leave_applications' in existing_tables:
+        indexes = {item['name'] for item in inspect(engine).get_indexes('leave_applications')}
+        if 'uq_leave_user_month' not in indexes:
+            try:
+                with engine.begin() as connection:
+                    connection.exec_driver_sql(
+                        'CREATE UNIQUE INDEX uq_leave_user_month ON leave_applications (user_id, month)'
+                    )
+            except Exception:  # noqa: BLE001 - 旧数据重复时由人工清理后再建索引
+                import logging
+
+                logging.getLogger(__name__).warning('请假历史数据存在重复，暂未创建 uq_leave_user_month 索引')
+
+    # 投票改为按周。旧表唯一约束是 (user_id, dish_id, vote_date)，
+    # SQLite 无法直接改约束，因此按周去重后重建表，保留每人每菜每周一条记录。
+    if 'dish_votes' in existing_tables:
+        inspector = inspect(engine)
+        unique_names = {item['name'] for item in inspector.get_unique_constraints('dish_votes')}
+        if 'uq_vote_user_dish_date' in unique_names:
+            try:
+                with engine.begin() as connection:
+                    connection.exec_driver_sql(
+                        '''
+                        CREATE TABLE dish_votes_new (
+                          id INTEGER NOT NULL PRIMARY KEY,
+                          user_id INTEGER NOT NULL REFERENCES users(id),
+                          dish_id INTEGER NOT NULL REFERENCES dishes(id),
+                          vote_date DATE NOT NULL,
+                          week_key VARCHAR(10) NOT NULL,
+                          created_at DATETIME NOT NULL,
+                          CONSTRAINT uq_vote_user_dish_week UNIQUE (user_id, dish_id, week_key)
+                        )
+                        '''
+                    )
+                    connection.exec_driver_sql(
+                        '''
+                        INSERT INTO dish_votes_new (id, user_id, dish_id, vote_date, week_key, created_at)
+                        SELECT MIN(id), user_id, dish_id,
+                               date(MIN(vote_date), '-' ||
+                                 ((CAST(strftime('%w', MIN(vote_date)) AS INTEGER) + 6) % 7) || ' days'),
+                               week_key, MIN(created_at)
+                        FROM dish_votes
+                        GROUP BY user_id, dish_id, week_key
+                        '''
+                    )
+                    connection.exec_driver_sql('DROP TABLE dish_votes')
+                    connection.exec_driver_sql('ALTER TABLE dish_votes_new RENAME TO dish_votes')
+                    connection.exec_driver_sql(
+                        'CREATE INDEX ix_dish_votes_vote_date ON dish_votes (vote_date)'
+                    )
+                    connection.exec_driver_sql(
+                        'CREATE INDEX ix_dish_votes_week_key ON dish_votes (week_key)'
+                    )
+            except Exception:  # noqa: BLE001 - 旧数据异常时保留数据
+                import logging
+
+                logging.getLogger(__name__).warning('投票历史数据无法自动归档，暂未重建按周投票表')
 
 
 def init_db() -> None:

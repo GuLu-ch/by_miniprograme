@@ -3,7 +3,7 @@ checkin.py —— 打卡模块模型
 运动任务、任务-部门关联、运动打卡、请假、季度任务、任务打卡、证书。
 """
 
-from sqlalchemy import Boolean, Column, Date, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Column, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
@@ -90,21 +90,27 @@ class ExerciseCheckin(Base):
     image_urls = Column(Text, nullable=False, default='')
     status = Column(String(10), nullable=False, default=ReviewStatus.PENDING)
     reject_reason = Column(String(200))
+    reviewed_by = Column(Integer, ForeignKey('users.id'))
+    reviewed_at = Column(DateTime)
     created_at = Column(DateTime, nullable=False, default=now_cn)
 
 
 class LeaveApplication(Base):
-    """请假（女性员工每月一周）"""
+    """请假（女性员工每月一周，按请假起始日期所在周的周一归属月份）"""
 
     __tablename__ = 'leave_applications'
+    __table_args__ = (UniqueConstraint('user_id', 'month', name='uq_leave_user_month'),)
 
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('users.id'), nullable=False)
-    # 月份，如 2026-11
+    # 归属月份 = 该周周一的 YYYY-MM
     month = Column(String(7), nullable=False)
     start_date = Column(Date, nullable=False)
     end_date = Column(Date, nullable=False)
     status = Column(String(10), nullable=False, default=ReviewStatus.PENDING)
+    reject_reason = Column(String(200))
+    reviewed_by = Column(Integer, ForeignKey('users.id'))
+    reviewed_at = Column(DateTime)
     created_at = Column(DateTime, nullable=False, default=now_cn)
 
 
@@ -121,6 +127,8 @@ class TaskCheckin(Base):
     remark = Column(String(200))
     status = Column(String(10), nullable=False, default=ReviewStatus.PENDING)
     reject_reason = Column(String(200))
+    reviewed_by = Column(Integer, ForeignKey('users.id'))
+    reviewed_at = Column(DateTime)
     created_at = Column(DateTime, nullable=False, default=now_cn)
 
     task = relationship('QuarterlyTask', lazy='selectin')
@@ -140,4 +148,6 @@ class Certificate(Base):
     issuer = Column(String(100))
     status = Column(String(10), nullable=False, default=ReviewStatus.PENDING)
     reject_reason = Column(String(200))
+    reviewed_by = Column(Integer, ForeignKey('users.id'))
+    reviewed_at = Column(DateTime)
     created_at = Column(DateTime, nullable=False, default=now_cn)

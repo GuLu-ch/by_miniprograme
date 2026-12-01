@@ -36,18 +36,27 @@ def verify_password(password: str, stored: str | None) -> bool:
 
 # ===== JWT =====
 
-def create_token(user_id: int) -> str:
-    """签发 token"""
+def create_token(user_id: int, token_version: int = 0) -> str:
+    """签发 token，并记录当前用户的 token 版本号"""
     expire = datetime.now(timezone.utc) + timedelta(days=settings.token_expire_days)
-    payload = {'sub': str(user_id), 'exp': expire}
+    payload = {'sub': str(user_id), 'ver': token_version, 'exp': expire}
     return jwt.encode(payload, settings.secret_key, algorithm='HS256')
 
 
-def decode_token(token: str) -> int | None:
-    """解析 token，返回用户 id；无效时返回 None"""
+def decode_token_details(token: str) -> tuple[int, int] | None:
+    """解析 token，返回 (用户 id, token 版本号)；无效时返回 None"""
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=['HS256'])
         subject = payload.get('sub')
-        return int(subject) if subject is not None else None
+        if subject is None:
+            return None
+        version = payload.get('ver', 0)
+        return int(subject), int(version)
     except (jwt.PyJWTError, ValueError, TypeError):
         return None
+
+
+def decode_token(token: str) -> int | None:
+    """解析 token，仅返回用户 id（供日志等无需校验版本的场景使用）"""
+    details = decode_token_details(token)
+    return details[0] if details else None

@@ -67,7 +67,7 @@ def delete_task(
 @router.post('/exercise-checkins', summary='提交运动打卡')
 def create_checkin(
     payload: ExerciseCheckinIn,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(UserRole.STAFF)),
     db: Session = Depends(get_db),
 ) -> dict:
     checkin_id = exercise_service.create_checkin(db, user, payload)
@@ -78,7 +78,7 @@ def create_checkin(
 def my_checkins(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, alias='pageSize', ge=1, le=100),
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(UserRole.STAFF)),
     db: Session = Depends(get_db),
 ) -> dict:
     total, items = exercise_service.my_checkins(db, user, page, page_size)
@@ -101,10 +101,10 @@ def list_checkins(
 def review_checkin(
     checkin_id: int,
     payload: ReviewIn,
-    _user: User = Depends(require_roles(UserRole.ADMIN)),
+    user: User = Depends(require_roles(UserRole.ADMIN)),
     db: Session = Depends(get_db),
 ) -> dict:
-    exercise_service.review_checkin(db, checkin_id, payload.status, payload.reject_reason)
+    exercise_service.review_checkin(db, checkin_id, payload.status, payload.reject_reason, user.id)
     return ok()
 
 
@@ -113,7 +113,7 @@ def review_checkin(
 @router.post('/leave', summary='提交请假（女生每月一周）')
 def create_leave(
     payload: LeaveIn,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(UserRole.STAFF)),
     db: Session = Depends(get_db),
 ) -> dict:
     exercise_service.create_leave(db, user, payload)
@@ -121,7 +121,10 @@ def create_leave(
 
 
 @router.get('/leave/mine', summary='我的请假记录')
-def my_leaves(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
+def my_leaves(
+    user: User = Depends(require_roles(UserRole.STAFF)),
+    db: Session = Depends(get_db),
+) -> dict:
     return ok([dump(item) for item in exercise_service.my_leaves(db, user)])
 
 
@@ -141,8 +144,8 @@ def list_leaves(
 def review_leave(
     leave_id: int,
     payload: ReviewIn,
-    _user: User = Depends(require_roles(UserRole.ADMIN)),
+    user: User = Depends(require_roles(UserRole.ADMIN)),
     db: Session = Depends(get_db),
 ) -> dict:
-    exercise_service.review_leave(db, leave_id, payload.status)
+    exercise_service.review_leave(db, leave_id, payload.status, payload.reject_reason, user.id)
     return ok()

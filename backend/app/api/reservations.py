@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.deps import get_current_user, require_roles
+from app.core.deps import require_roles
 from app.core.response import ok
 from app.models.enums import UserRole
 from app.models.user import User
@@ -24,7 +24,7 @@ router = APIRouter(prefix='/reservations', tags=['就餐预约'])
 @router.post('', summary='预约 / 取消预约')
 def reserve(
     payload: ReservationIn,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(UserRole.STAFF)),
     db: Session = Depends(get_db),
 ) -> dict:
     reservation_service.reserve(db, user, payload.menu_id, payload.action)
@@ -34,7 +34,7 @@ def reserve(
 @router.post('/batch', summary='批量预约')
 def reserve_batch(
     payload: BatchReservationIn,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(UserRole.STAFF)),
     db: Session = Depends(get_db),
 ) -> dict:
     result = reservation_service.reserve_batch(db, user, payload.menu_ids)
@@ -45,7 +45,7 @@ def reserve_batch(
 def mine(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, alias='pageSize', ge=1, le=100),
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(UserRole.STAFF)),
     db: Session = Depends(get_db),
 ) -> dict:
     total, items = reservation_service.my_reservations(db, user, page, page_size)

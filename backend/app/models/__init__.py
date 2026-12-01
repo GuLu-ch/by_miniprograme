@@ -23,7 +23,7 @@ from app.models.checkin import (
     TaskCheckin,
     TaskDepartment,
 )
-from app.models.system import DEFAULT_SETTINGS, SystemSetting
+from app.models.system import DEFAULT_SETTINGS, SystemSetting, UploadedFile
 from app.models.user import Department, TastePreference, User, user_departments
 
 __all__ = [
@@ -46,6 +46,7 @@ __all__ = [
     'TaskCheckin',
     'TaskDepartment',
     'TastePreference',
+    'UploadedFile',
     'User',
     'WishMenu',
     'user_departments',

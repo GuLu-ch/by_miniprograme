@@ -12,6 +12,8 @@ from app.core.config import settings
 from app.core.deps import get_current_user
 from app.core.exceptions import bad_request
 from app.core.response import ok
+from app.core.database import SessionLocal
+from app.models.system import UploadedFile
 from app.models.user import User
 
 router = APIRouter(prefix='/uploads', tags=['文件上传'])
@@ -44,7 +46,8 @@ async def upload_image(
     file: UploadFile = File(...),
     _user: User = Depends(get_current_user),
 ) -> dict:
-    content = await file.read()
+    # 最多多读 1 字节即可判断是否超限，避免把超大文件全部读入内存
+    content = await file.read(MAX_SIZE + 1)
     if len(content) > MAX_SIZE:
         raise bad_request(2001, '图片不能超过 5MB')
     if not content:
@@ -59,6 +62,11 @@ async def upload_image(
     settings.upload_path.mkdir(parents=True, exist_ok=True)
     filename = f'{uuid4().hex}{ext}'
     (settings.upload_path / filename).write_bytes(content)
+
+    # 记录上传归属，后续业务提交时校验图片确属当前用户
+    with SessionLocal() as db:
+        db.add(UploadedFile(user_id=_user.id, filename=filename))
+        db.commit()
 
     url = f"{str(request.base_url).rstrip('/')}/uploads/{filename}"
     return ok({'url': url})

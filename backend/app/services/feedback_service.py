@@ -51,9 +51,8 @@ def list_for_admin(db: Session, page: int, page_size: int) -> tuple[int, list[Fe
 def update_status(db: Session, feedback_id: int, status: str) -> None:
     """更新反馈处理状态"""
     row = db.get(CanteenFeedback, feedback_id)
-    if row:
-        row.status = status
-        db.commit()
-        logger.info('更新反馈状态 feedback_id=%s status=%s', feedback_id, status)
-    else:
-        logger.warning('更新反馈状态失败：不存在 feedback_id=%s', feedback_id)
+    if not row:
+        raise not_found('反馈记录不存在')
+    row.status = status
+    db.commit()
+    logger.info('更新反馈状态 feedback_id=%s status=%s', feedback_id, status)

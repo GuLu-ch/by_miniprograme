@@ -65,7 +65,7 @@ def delete_task(
 @router.post('/task-checkins', summary='提交季度任务打卡')
 def create_checkin(
     payload: TaskCheckinIn,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(UserRole.STAFF)),
     db: Session = Depends(get_db),
 ) -> dict:
     quarterly_service.create_checkin(db, user, payload)
@@ -73,7 +73,10 @@ def create_checkin(
 
 
 @router.get('/task-checkins/mine', summary='我的任务打卡记录')
-def my_checkins(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
+def my_checkins(
+    user: User = Depends(require_roles(UserRole.STAFF)),
+    db: Session = Depends(get_db),
+) -> dict:
     return ok([dump(item) for item in quarterly_service.my_checkins(db, user)])
 
 
@@ -93,8 +96,8 @@ def list_checkins(
 def review_checkin(
     checkin_id: int,
     payload: ReviewIn,
-    _user: User = Depends(require_roles(UserRole.ADMIN)),
+    user: User = Depends(require_roles(UserRole.ADMIN)),
     db: Session = Depends(get_db),
 ) -> dict:
-    quarterly_service.review_checkin(db, checkin_id, payload.status, payload.reject_reason)
+    quarterly_service.review_checkin(db, checkin_id, payload.status, payload.reject_reason, user.id)
     return ok()

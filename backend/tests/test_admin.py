@@ -10,11 +10,12 @@ from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 
 from app.main import app
+from app.utils.date_utils import today_cn
 
 ADMIN_PHONE = '13800000001'
 STAFF_PHONE = '13800000003'
 
-TODAY = date.today()
+TODAY = today_cn()
 MONDAY = TODAY - timedelta(days=TODAY.weekday())
 NEXT_MONDAY = MONDAY + timedelta(days=7)
 NEW_PHONE = '13900000001'

@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.deps import get_current_user, require_roles
+from app.core.deps import require_roles
 from app.core.response import ok
 from app.models.enums import UserRole
 from app.models.user import User
@@ -21,7 +21,7 @@ router = APIRouter(prefix='/feedback', tags=['食堂反馈'])
 @router.post('', summary='提交意见反馈（匿名）')
 def create_feedback(
     payload: FeedbackIn,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_roles(UserRole.STAFF)),
     db: Session = Depends(get_db),
 ) -> dict:
     feedback_service.create(db, user, payload.content)
@@ -29,7 +29,10 @@ def create_feedback(
 
 
 @router.get('/mine', summary='我的反馈记录')
-def my_feedback(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
+def my_feedback(
+    user: User = Depends(require_roles(UserRole.STAFF)),
+    db: Session = Depends(get_db),
+) -> dict:
     return ok([dump(item) for item in feedback_service.mine(db, user)])
 
 

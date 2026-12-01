@@ -45,6 +45,8 @@ class User(Base):
     openid = Column(String(64), unique=True)
     avatar_url = Column(String(500))
     is_active = Column(Boolean, nullable=False, default=True)
+    # JWT 版本号：改密、重置密码、解绑微信时递增，使旧 token 立即失效
+    token_version = Column(Integer, nullable=False, default=0)
     created_at = Column(DateTime, nullable=False, default=now_cn)
     updated_at = Column(DateTime, nullable=False, default=now_cn, onupdate=now_cn)
 
