@@ -41,7 +41,7 @@
   - 变量/函数：`camelCase`；类/类型/组件：`PascalCase`；常量：`UPPER_SNAKE_CASE`。
   - Python：函数/变量 `snake_case`，类 `PascalCase`；数据库表/字段 `snake_case`。
 - 字符串统一使用单引号；禁止未使用的变量；TypeScript 开启 `strict`，禁止滥用 `any`。
-- 时间以 ISO 8601 传输（`YYYY-MM-DDTHH:mm:ss` / `YYYY-MM-DD`），时区固定 `Asia/Shanghai`。
+- 时间以 `YYYY-MM-DD HH:mm:ss` 传输，日期为 `YYYY-MM-DD`，时区固定 `Asia/Shanghai`；后端统一由 `schemas/common.py` 格式化。
 - 数量/分数等用整数存储，禁止浮点。
 
 ### 2.2 小程序（`miniprogram/`）
@@ -115,6 +115,7 @@
 - 禁止使用 `print`，统一 `logger = logging.getLogger(__name__)`。
 - 日志配置在 `app/core/logging.py`：控制台 + `backend/logs/app.log`（5MB 轮转，保留 5 份）。
 - `main.py` 已内置请求日志中间件，记录：方法、路径、状态码、耗时、用户 id、query。
+- 正式环境启动必须通过 `Settings.validate_production()`：禁止默认密钥、微信模拟、演示数据和 `CORS_ORIGINS=*`。
 - 关键业务动作必须打日志（INFO）：登录成功、预约/取消、打卡提交、审核结果、菜单批量导入导出、后台增删改。
 - 业务异常（`ApiException`）与参数校验失败由全局处理器记为 WARNING；未捕获异常记 ERROR + 堆栈。
 - 日志内容不记录密码、token、完整手机号等敏感信息。
