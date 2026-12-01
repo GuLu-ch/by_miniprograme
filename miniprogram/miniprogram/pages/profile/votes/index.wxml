@@ -16,14 +16,8 @@
         <text class="rec-card__time">共 {{week.total}} 票</text>
       </view>
 
-      <view class="vote-row" wx:for="{{week.days}}" wx:for-item="day" wx:key="date">
-        <view class="vote-row__date">
-          <text class="vote-row__day">{{day.dateText}}</text>
-          <text class="vote-row__week">{{day.weekText}}</text>
-        </view>
-        <view class="rec-tags vote-row__tags">
-          <text class="rec-tag" wx:for="{{day.dishes}}" wx:for-item="dishName" wx:key="*this">{{dishName}}</text>
-        </view>
+      <view class="rec-tags vote-row__tags">
+        <text class="rec-tag" wx:for="{{week.dishes}}" wx:for-item="dishName" wx:key="*this">{{dishName}}</text>
       </view>
     </view>
   </block>

@@ -90,11 +90,26 @@ export interface RatingDay {
 export const getRatingsOverview = (days = 7): Promise<RatingDay[]> =>
   get<RatingDay[]>('/ratings/overview', { query: { days } });
 
-/** 提交某天的菜品投票（覆盖该天已有选择） */
-export const submitVotes = (date: string, dishIds: number[]): Promise<void> =>
-  post<void>('/votes', { date, dishIds });
+/** 后台评价统计（厨师/管理员） */
+export interface RatingStat {
+  menuId: number;
+  date: string;
+  mealType: string;
+  dishes: string[];
+  ratingCount: number;
+  averageRating: number | null;
+  lowScoreCount: number;
+  reasons: { rating: number; reason: string }[];
+}
 
-/** 我的投票记录（按天，可传某周任意一天筛选） */
+export const getRatingStats = (startDate: string): Promise<RatingStat[]> =>
+  get<RatingStat[]>('/ratings/stats', { query: { startDate } });
+
+/** 提交某一周的菜品投票（按周覆盖，同一道菜一周只计一票） */
+export const submitVotes = (startDate: string, dishIds: number[]): Promise<void> =>
+  post<void>('/votes', { startDate, dishIds });
+
+/** 我的投票记录（按周，可传某周任意一天筛选） */
 export const getMyVotes = (startDate?: string): Promise<VoteRecord[]> =>
   get<VoteRecord[]>('/votes/mine', { query: { startDate } });
 

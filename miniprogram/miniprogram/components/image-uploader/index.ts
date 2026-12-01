@@ -71,35 +71,50 @@ Component({
   },
 
   methods: {
-    /** 选择图片后逐张上传（multiple 模式下 file 是数组） */
+    /**
+     * 选择图片后批量上传。
+     * 先把本批全部本地预览加入列表并立即通知父页面 uploading=true，
+     * 避免已有图片时父页面在补传期间误判为可提交。
+     */
     async onAfterRead(event: DetailEvent<{ file: UploadFile | UploadFile[] }>) {
       const raw = event.detail.file;
       const files = Array.isArray(raw) ? raw : [raw];
-      for (const file of files) {
-        await this.uploadOne(file);
-      }
-    },
-
-    /** 上传单张 */
-    async uploadOne(file: UploadFile) {
-      const path = file.path || file.url || '';
-      if (!path) return;
-
       const max = Number(this.data.max) || 9;
-      if (this.data.fileList.length >= max) {
+      const available = max - this.data.fileList.length;
+      if (available <= 0) {
         wx.showToast({ title: `最多上传 ${max} 张`, icon: 'none' });
         return;
       }
 
-      // 先插入本地预览（未上传）
+      const paths = files
+        .map((file) => file.path || file.url || '')
+        .filter((path) => !!path)
+        .slice(0, available);
+      if (paths.length === 0) return;
+
       this.setData({
-        fileList: [...this.data.fileList, { url: path, isImage: true, uploaded: false }],
+        fileList: [
+          ...this.data.fileList,
+          ...paths.map((path) => ({ url: path, isImage: true, uploaded: false })),
+        ],
+        uploading: true,
+      });
+      // 关键：开始上传时立即同步父页面，防止竞态提交漏图
+      this.triggerEvent('change', {
+        urls: this.uploadedUrls(),
         uploading: true,
       });
 
+      for (const path of paths) {
+        await this.uploadItem(path);
+      }
+      this.syncUploading();
+    },
+
+    /** 上传单张本地图片，失败时移除对应预览 */
+    async uploadItem(path: string) {
       try {
         const result = await upload<{ url: string }>(path);
-        // 用远程地址替换对应预览项
         const fileList = this.data.fileList.map((item) =>
           item.url === path ? { url: result.url, isImage: true, uploaded: true } : item
         );
@@ -107,8 +122,6 @@ Component({
       } catch (err) {
         console.warn('图片上传失败', err);
         this.setData({ fileList: this.data.fileList.filter((item) => item.url !== path) });
-      } finally {
-        this.syncUploading();
       }
     },
 

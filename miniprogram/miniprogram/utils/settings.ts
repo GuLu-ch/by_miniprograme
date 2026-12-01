@@ -7,6 +7,9 @@ import { getSettings } from '../api/user';
 
 /** 设置缓存：key -> value */
 let cache: Record<string, string> | null = null;
+let cachedAt = 0;
+/** 缓存有效期：5 分钟，后台调整供餐时间后可自动刷新 */
+const CACHE_TTL = 5 * 60 * 1000;
 
 /** 餐次默认供应时间（后台未配置时使用） */
 export const DEFAULT_MEAL_TIMES: Record<string, string> = {
@@ -17,17 +20,19 @@ export const DEFAULT_MEAL_TIMES: Record<string, string> = {
 
 /** 加载设置（已缓存则直接返回） */
 export const ensureSettings = async (force = false): Promise<Record<string, string>> => {
-  if (cache && !force) return cache;
+  if (cache && !force && Date.now() - cachedAt < CACHE_TTL) return cache;
   try {
     const list = await getSettings();
     cache = {};
     list.forEach((item) => {
       cache![item.key] = item.value;
     });
+    cachedAt = Date.now();
   } catch {
-    cache = {};
+    // 请求失败不缓存空结果，下次进入页面会重新尝试
+    cache = null;
   }
-  return cache;
+  return cache ?? {};
 };
 
 /** 读取某个设置项 */
@@ -43,4 +48,5 @@ export const getMealTime = (mealType: string): string => {
 /** 清空缓存（退出登录时调用） */
 export const clearSettingsCache = (): void => {
   cache = null;
+  cachedAt = 0;
 };

@@ -48,4 +48,9 @@
   </block>
 
   <van-empty wx:else description="本月暂无任务" />
+
+  <view class="records-link" bind:tap="onRecords">
+    <text>查看我的季度打卡记录</text>
+    <van-icon name="arrow" size="12px" />
+  </view>
 </view>

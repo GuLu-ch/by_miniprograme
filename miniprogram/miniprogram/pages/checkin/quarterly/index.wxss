@@ -1,4 +1,17 @@
 /* 季度任务 */
+.records-link {
+  margin-top: var(--space-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25rpx;
+  color: var(--color-primary);
+}
+
+.records-link text {
+  margin-right: 6rpx;
+}
+
 .rec-loading {
   padding: var(--space-lg);
   border-radius: var(--radius-lg);

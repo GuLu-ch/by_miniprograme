@@ -11,6 +11,7 @@ import type { DetailEvent } from '../../../types/index';
 interface CertificateView {
   id: number;
   name: string;
+  imageUrls: string[];
   cover: string;
   extraCount: number;
   metaText: string;
@@ -123,6 +124,7 @@ Page({
       const list: CertificateView[] = rows.map((item) => ({
         id: item.id,
         name: item.certificateName,
+        imageUrls: item.imageUrls,
         cover: item.imageUrls[0] ?? '',
         extraCount: Math.max(0, item.imageUrls.length - 1),
         metaText: [item.issuer, item.issuedDate].filter(Boolean).join(' · '),
@@ -134,5 +136,13 @@ Page({
       console.warn('加载证书失败', err);
       this.setData({ loadingList: false });
     }
+  },
+
+  /** 查看证书全部图片 */
+  onPreview(event: WechatMiniprogram.TouchEvent) {
+    const { record, index } = event.currentTarget.dataset as { record: number; index: number };
+    const urls = this.data.list[Number(record)]?.imageUrls ?? [];
+    if (urls.length === 0) return;
+    wx.previewImage({ current: urls[Number(index)] ?? urls[0], urls });
   },
 });

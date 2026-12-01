@@ -6,7 +6,7 @@ import { restartAnim } from '../../../utils/animate';
  */
 
 import { getMyTaste } from '../../../api/canteen';
-import { updateProfile } from '../../../api/user';
+import { updateAvatar } from '../../../api/user';
 import { upload } from '../../../utils/request';
 import { logout, getUser, setUser } from '../../../utils/auth';
 import { ensureSettings, clearSettingsCache } from '../../../utils/settings';
@@ -25,7 +25,7 @@ const RECORD_ENTRIES = [
   { key: 'reservation', icon: 'notes-o', title: '就餐记录', url: '/pages/profile/reservations/index' },
   { key: 'vote', icon: 'good-job-o', title: '投票记录', url: '/pages/profile/votes/index' },
   { key: 'exercise', icon: 'fire-o', title: '运动打卡', url: '/pages/checkin/exercise-records/index' },
-  { key: 'quarterly', icon: 'flag-o', title: '季度任务', url: '/pages/checkin/quarterly/index' },
+  { key: 'quarterly', icon: 'flag-o', title: '季度打卡', url: '/pages/checkin/task-records/index' },
   { key: 'certificate', icon: 'medal-o', title: '从业证书', url: '/pages/checkin/certificate/index' },
   { key: 'feedback', icon: 'comment-o', title: '我的反馈', url: '/pages/canteen/feedback-records/index' },
   { key: 'wish', icon: 'gift-o', title: '我的心愿', url: '/pages/canteen/wish-records/index' },
@@ -99,7 +99,7 @@ Page({
     this.setData({ avatarUrl: path, avatarUploading: true });
     try {
       const result = await upload<{ url: string }>(path);
-      await updateProfile(user.gender === 'male' ? 'male' : 'female', result.url);
+      await updateAvatar(result.url);
       setUser({ ...user, avatarUrl: result.url });
       this.setData({ avatarUrl: result.url });
       success('头像已更新');

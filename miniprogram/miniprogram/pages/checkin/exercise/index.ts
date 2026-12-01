@@ -6,15 +6,16 @@ import { restartAnim } from '../../../utils/animate';
 
 import {
   getExerciseTasks,
-  getMyExerciseCheckins,
+  getMyLeaves,
   getSportTypes,
   submitExerciseCheckin,
   submitLeave,
   type ExerciseTask,
+  type LeaveRecord,
 } from '../../../api/checkin';
 import { getUser } from '../../../utils/auth';
-import { error as toastError, success } from '../../../utils/toast';
-import { formatDate, formatMonthDay, getMonday } from '../../../utils/date';
+import { error as toastError, info, success } from '../../../utils/toast';
+import { formatDate, formatMonthDay, formatYearMonth, getMonday, parseDate } from '../../../utils/date';
 import type { DetailEvent } from '../../../types/index';
 
 /** 开始时间可选小时：0–23 */
@@ -29,8 +30,14 @@ Page({
   data: {
     animOn: false,
     loading: true,
+    tasks: [] as ExerciseTask[],
     currentTask: null as ExerciseTask | null,
+    taskColumns: ['自由打卡'],
+    taskIndex: 0,
+    showTask: false,
     weekCount: 0,
+    pendingCount: 0,
+    rejectedCount: 0,
     progress: 0,
 
     /** 运动项目（后台配置） */
@@ -67,6 +74,8 @@ Page({
 
     /** 请假 */
     isFemale: false,
+    currentLeave: null as LeaveRecord | null,
+    leaveButtonText: '本月请假',
     showLeave: false,
     leaveStartText: '',
     leaveEndText: '',
@@ -116,37 +125,99 @@ Page({
     }
   },
 
-  /** 加载本周任务与打卡次数 */
+  /** 加载本周任务、任务级进度与本人请假状态 */
   async loadTask() {
     this.setData({ loading: true });
     try {
       const weekStart = formatDate(getMonday(new Date()));
-      const [tasks, checkins] = await Promise.all([
-        getExerciseTasks(weekStart),
-        getMyExerciseCheckins(1, 50),
-      ]);
-      const currentTask = tasks.length > 0 ? tasks[0] : null;
+      const tasks = await getExerciseTasks(weekStart);
 
-      const today = new Date();
-      const monday = new Date(today);
-      monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-      const start = formatDate(monday);
-      const endDate = new Date(monday);
-      endDate.setDate(monday.getDate() + 6);
-      const end = formatDate(endDate);
-      const weekCount = checkins.list.filter((item) => item.checkinDate >= start && item.checkinDate <= end).length;
-
-      const target = currentTask && currentTask.targetValue ? currentTask.targetValue : 0;
+      // 保留用户当前选择；首次进入默认选中第一个任务，避免错误挂到自由打卡
+      let taskIndex = this.data.taskIndex;
+      if (taskIndex > tasks.length) taskIndex = tasks.length > 0 ? 1 : 0;
+      if (this.data.tasks.length === 0 && tasks.length > 0) taskIndex = 1;
+      const currentTask = taskIndex > 0 ? tasks[taskIndex - 1] ?? null : null;
+      const target = currentTask?.targetValue ?? 0;
+      const weekCount = currentTask?.approvedCount ?? 0;
+      const pendingCount = currentTask?.pendingCount ?? 0;
+      const rejectedCount = currentTask?.rejectedCount ?? 0;
       const progress = target > 0 ? Math.min(100, Math.round((weekCount / target) * 100)) : 0;
 
-      this.setData({ currentTask, weekCount, progress, loading: false });
+      let currentLeave: LeaveRecord | null = null;
+      let leaveButtonText = '本月请假';
+      if (this.data.isFemale) {
+        try {
+          const leaves = await getMyLeaves();
+          // 请假月份按所在周的周一口径计算，与后端保持一致
+          const monthKey = formatYearMonth(getMonday(new Date()));
+          currentLeave = leaves.find((item) => item.month === monthKey) ?? null;
+          if (currentLeave) {
+            const statusText =
+              currentLeave.status === 'approved'
+                ? '已通过'
+                : currentLeave.status === 'rejected'
+                  ? '已驳回'
+                  : '待审核';
+            leaveButtonText = `本月请假 · ${statusText}`;
+          }
+        } catch (err) {
+          console.warn('加载请假状态失败', err);
+        }
+      }
+
+      this.setData({
+        tasks,
+        taskColumns: ['自由打卡', ...tasks.map((item) => item.title)],
+        taskIndex,
+        currentTask,
+        weekCount,
+        pendingCount,
+        rejectedCount,
+        progress,
+        currentLeave,
+        leaveButtonText,
+        loading: false,
+      });
+      this.applyDateRange(currentTask);
     } catch (err) {
       console.warn('加载运动任务失败', err);
       this.setData({ loading: false });
     }
   },
 
+  /** 按所选任务限制可选打卡日期，自由打卡仍限制在本月且不晚于今天 */
+  applyDateRange(task: ExerciseTask | null) {
+    const today = new Date();
+    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+    const start = task ? parseDate(task.startDate) : monthStart;
+    const end = task && parseDate(task.endDate) < today ? parseDate(task.endDate) : today;
+    const current = parseDate(this.data.checkinDate);
+    const safeDate = current < start ? start : current > end ? end : current;
+    this.setData({
+      minDate: start.getTime(),
+      maxDate: end.getTime(),
+      checkinDate: formatDate(safeDate),
+      dateText: formatDate(safeDate),
+      dateValue: safeDate.getTime(),
+    });
+  },
+
   /** ===== 表单交互 ===== */
+
+  openTask() {
+    this.setData({ showTask: true });
+  },
+
+  closeTask() {
+    this.setData({ showTask: false });
+  },
+
+  onTaskConfirm(event: DetailEvent<{ index: number; value: string }>) {
+    const taskIndex = Number(event.detail.index);
+    const currentTask = taskIndex > 0 ? this.data.tasks[taskIndex - 1] ?? null : null;
+    this.setData({ taskIndex, currentTask, showTask: false });
+    this.applyDateRange(currentTask);
+  },
 
   openSport() {
     this.setData({ showSport: true });
@@ -292,6 +363,14 @@ Page({
   /** ===== 请假 ===== */
 
   openLeave() {
+    if (this.data.currentLeave) {
+      const leave = this.data.currentLeave;
+      const statusText =
+        leave.status === 'approved' ? '已通过' : leave.status === 'rejected' ? '已驳回' : '待审核';
+      const reason = leave.rejectReason ? `，驳回原因：${leave.rejectReason}` : '';
+      info(`本月已提交请假（${statusText}）${reason}`);
+      return;
+    }
     const today = new Date();
     const end = new Date(today);
     end.setDate(today.getDate() + 6);
@@ -337,9 +416,11 @@ Page({
       await submitLeave(this.data.leaveStart, this.data.leaveEnd);
       success('请假已提交，等待审核');
       this.setData({ showLeave: false });
+      await this.loadTask();
     } catch (err) {
+      // 请求层已展示后端具体原因，这里仅在缺少提示时兜底
       console.warn('提交请假失败', err);
-      toastError('提交请假失败');
+      if (!(err instanceof Error && err.message)) toastError('提交请假失败');
     } finally {
       this.setData({ leaveSubmitting: false });
     }

@@ -13,6 +13,10 @@ export const getMyTaste = (): Promise<TastePreference> => get<TastePreference>('
 export const updateProfile = (gender: Gender, avatarUrl?: string): Promise<void> =>
   put<void>('/users/me/profile', { gender, avatarUrl });
 
+/** 单独更新头像，不修改性别 */
+export const updateAvatar = (avatarUrl: string): Promise<void> =>
+  put<void>('/users/me/avatar', { avatarUrl });
+
 /** 获取系统设置中的预约截止时间 */
 export const getReservationDeadline = (): Promise<string> =>
   get<{ key: string; value: string }[]>('/settings').then(

@@ -158,7 +158,23 @@
   color: var(--color-text-secondary);
 }
 
-/* ===== 按天投票 ===== */
+/* ===== 按周投票 ===== */
+.vote-summary {
+  margin-bottom: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-white);
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+}
+
+.vote-save-bottom {
+  margin-top: var(--space-lg);
+}
+
 .vote-head {
   margin-bottom: var(--space-md);
   display: flex;

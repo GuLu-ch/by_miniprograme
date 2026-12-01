@@ -1,0 +1,52 @@
+<!-- 我的季度任务打卡历史 -->
+<view class="rec-page {{animOn ? 'anim-on' : ''}}">
+  <view class="rec-summary">
+    <text class="rec-summary__label">季度打卡</text>
+    <text class="rec-summary__value">共 {{list.length}} 次</text>
+  </view>
+
+  <view class="rec-loading" wx:if="{{loading}}">
+    <van-skeleton title row="4" loading="{{true}}" />
+  </view>
+
+  <block wx:elif="{{list.length}}">
+    <view
+      class="rec-card task-record reveal"
+      style="animation-delay: {{recordIndex * 50}}ms"
+      wx:for="{{list}}"
+      wx:for-index="recordIndex"
+      wx:key="id"
+    >
+      <view class="task-record__head">
+        <view>
+          <text class="task-record__type">{{item.typeLabel}}</text>
+          <text class="task-record__title">{{item.taskTitle}}</text>
+        </view>
+        <status-tag mode="review" status="{{item.status}}" />
+      </view>
+
+      <view class="task-record__date">{{item.dateText}}</view>
+
+      <view class="task-record__images" wx:if="{{item.imageUrls.length}}">
+        <view
+          class="task-record__thumb-wrap"
+          wx:for="{{item.imageUrls}}"
+          wx:for-item="url"
+          wx:for-index="imageIndex"
+          wx:key="*this"
+          bind:tap="onPreview"
+          data-record="{{recordIndex}}"
+          data-index="{{imageIndex}}"
+        >
+          <image class="task-record__thumb" src="{{url}}" mode="aspectFill" />
+          <text class="task-record__more" wx:if="{{imageIndex === 0 && item.extraCount > 0}}">+{{item.extraCount}}</text>
+        </view>
+      </view>
+
+      <view class="task-record__remark" wx:if="{{item.remark}}">备注：{{item.remark}}</view>
+      <view class="task-record__reject" wx:if="{{item.rejectReason}}">驳回原因：{{item.rejectReason}}</view>
+    </view>
+  </block>
+
+  <van-empty wx:else description="还没有季度打卡记录" />
+</view>

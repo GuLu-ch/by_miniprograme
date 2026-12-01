@@ -1,0 +1,76 @@
+/* 我的季度任务打卡历史 */
+.rec-loading {
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-white);
+}
+
+.task-record__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.task-record__type {
+  margin-right: var(--space-sm);
+  padding: 4rpx 12rpx;
+  border-radius: 10rpx;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 21rpx;
+}
+
+.task-record__title {
+  font-size: 29rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.task-record__date {
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  color: var(--color-text-placeholder);
+}
+
+.task-record__images {
+  margin-top: var(--space-sm);
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.task-record__thumb-wrap {
+  position: relative;
+  width: 140rpx;
+  height: 140rpx;
+  margin: 0 var(--space-sm) var(--space-sm) 0;
+}
+
+.task-record__thumb {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: var(--radius-md);
+  background-color: var(--color-fill-soft);
+}
+
+.task-record__more {
+  position: absolute;
+  right: 6rpx;
+  bottom: 6rpx;
+  padding: 0 10rpx;
+  border-radius: 10rpx;
+  background-color: rgba(31, 35, 41, 0.6);
+  color: var(--color-white);
+  font-size: 18rpx;
+  line-height: 1.7;
+}
+
+.task-record__remark,
+.task-record__reject {
+  margin-top: var(--space-sm);
+  font-size: 23rpx;
+  color: var(--color-text-secondary);
+}
+
+.task-record__reject {
+  color: var(--color-danger);
+}

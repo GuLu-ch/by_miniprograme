@@ -9,6 +9,7 @@ import { formatMonthDay, parseDate } from '../../../utils/date';
 
 interface RecordView {
   id: number;
+  imageUrls: string[];
   cover: string;
   extraCount: number;
   sportType: string;
@@ -23,29 +24,48 @@ Page({
   data: {
     animOn: false,
     loading: true,
+    loadingMore: false,
+    finished: false,
+    page: 1,
+    total: 0,
     list: [] as RecordView[],
   },
 
+  /** 请求序号：下拉刷新会淘汰尚未返回的旧请求 */
+  _requestSeq: 0,
+
   onShow() {
     restartAnim(this);
-    this.loadList();
+    this.reload();
   },
 
   onPullDownRefresh() {
-    this.loadList().finally(() => wx.stopPullDownRefresh());
+    this.reload().finally(() => wx.stopPullDownRefresh());
   },
 
-  async loadList() {
-    this.setData({ loading: true });
-    try {
-      const result = await getMyExerciseCheckins(1, 50);
-      const list: RecordView[] = result.list.map((item) => {
+  onReachBottom() {
+    if (this.data.loading || this.data.loadingMore || this.data.finished) return;
+    this.fetchPage(this.data.page + 1, false);
+  },
 
+  async reload() {
+    this.setData({ page: 1, finished: false });
+    await this.fetchPage(1, true);
+  },
+
+  async fetchPage(page: number, replace: boolean) {
+    const seq = ++this._requestSeq;
+    this.setData(replace ? { loading: true } : { loadingMore: true });
+    try {
+      const result = await getMyExerciseCheckins(page, 20);
+      if (seq !== this._requestSeq) return;
+      const rows: RecordView[] = result.list.map((item) => {
         const metrics: string[] = [];
         if (item.calories) metrics.push(`${item.calories} 千卡`);
         if (item.distanceKm) metrics.push(`${item.distanceKm} km`);
         return {
           id: item.id,
+          imageUrls: item.imageUrls,
           cover: item.imageUrls[0] ?? '',
           extraCount: Math.max(0, item.imageUrls.length - 1),
           sportType: item.sportType,
@@ -56,10 +76,28 @@ Page({
           rejectReason: item.rejectReason,
         };
       });
-      this.setData({ list, loading: false });
+      const list = replace ? rows : [...this.data.list, ...rows];
+      this.setData({
+        list,
+        page,
+        total: result.total,
+        finished: list.length >= result.total,
+        loading: false,
+        loadingMore: false,
+      });
     } catch (err) {
-      console.warn('加载打卡记录失败', err);
-      this.setData({ loading: false });
+      if (seq === this._requestSeq) {
+        console.warn('加载打卡记录失败', err);
+        this.setData({ loading: false, loadingMore: false });
+      }
     }
+  },
+
+  /** 查看多张打卡图片 */
+  onPreview(event: WechatMiniprogram.TouchEvent) {
+    const { record, index } = event.currentTarget.dataset as { record: number; index: number };
+    const urls = this.data.list[Number(record)]?.imageUrls ?? [];
+    if (urls.length === 0) return;
+    wx.previewImage({ current: urls[Number(index)] ?? urls[0], urls });
   },
 });

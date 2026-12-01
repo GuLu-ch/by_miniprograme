@@ -2,7 +2,7 @@
 <view class="rec-page {{animOn ? 'anim-on' : ''}}">
   <view class="rec-summary">
     <text class="rec-summary__label">运动打卡</text>
-    <text class="rec-summary__value">共 {{list.length}} 条</text>
+    <text class="rec-summary__value">共 {{total}} 条</text>
   </view>
 
   <view class="rec-loading" wx:if="{{loading}}">
@@ -11,7 +11,12 @@
 
   <block wx:elif="{{list.length}}">
     <view class="rec-card ex-card reveal" style="animation-delay: {{index * 50}}ms" wx:for="{{list}}" wx:key="id">
-      <view class="ex-thumb-wrap">
+      <view
+        class="ex-thumb-wrap"
+        bind:tap="onPreview"
+        data-record="{{index}}"
+        data-index="0"
+      >
         <image class="ex-thumb" src="{{item.cover}}" mode="aspectFill" />
         <text class="ex-thumb__more" wx:if="{{item.extraCount > 0}}">+{{item.extraCount}}</text>
       </view>
@@ -34,4 +39,7 @@
   </block>
 
   <van-empty wx:else description="还没有打卡记录" />
+
+  <view class="rec-load-tip" wx:if="{{loadingMore}}">加载中...</view>
+  <view class="rec-load-tip" wx:elif="{{list.length && finished}}">没有更多了</view>
 </view>

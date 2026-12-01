@@ -22,13 +22,20 @@
       />
     </view>
     <view class="task-card__tip">
-      本周已完成 {{weekCount}} 次{{currentTask.targetValue ? '，目标 ' + currentTask.targetValue + ' 次' : ''}}
+      已审核通过 {{weekCount}} 次{{currentTask.targetValue ? '，目标 ' + currentTask.targetValue + ' 次' : ''}}{{pendingCount ? '，另有 ' + pendingCount + ' 次待审核' : ''}}{{rejectedCount ? '，' + rejectedCount + ' 次已驳回' : ''}}
     </view>
   </view>
 
   <!-- 打卡表单 -->
   <view class="by-card by-animate-in by-animate-in--1">
     <view class="by-title">运动打卡</view>
+
+    <form-row
+      label="所属任务"
+      value="{{taskColumns[taskIndex]}}"
+      arrow
+      bind:tap="openTask"
+    />
 
     <form-row
       wx:if="{{!noSportTypes}}"
@@ -90,15 +97,30 @@
       <text>查看打卡记录</text>
       <van-icon name="arrow" size="12px" />
     </view>
-    <view class="link link--leave" wx:if="{{isFemale}}" bind:tap="openLeave">本月请假</view>
+    <view
+      class="link link--leave {{currentLeave ? 'link--leave-done' : ''}}"
+      wx:if="{{isFemale}}"
+      bind:tap="openLeave"
+    >{{leaveButtonText}}</view>
   </view>
 </view>
+
+<!-- 所属任务选择 -->
+<van-popup duration="280" show="{{showTask}}" position="bottom" round bind:close="closeTask">
+  <van-picker
+    columns="{{taskColumns}}"
+    default-index="{{taskIndex}}"
+    show-toolbar
+    bind:confirm="onTaskConfirm"
+    bind:cancel="closeTask"
+  />
+</van-popup>
 
 <!-- 运动项目选择 -->
 <van-popup duration="280" show="{{showSport}}" position="bottom" round bind:close="closeSport">
   <van-picker
     columns="{{sportColumns}}"
-    value="{{sportIndex}}"
+    default-index="{{sportIndex}}"
     show-toolbar
     bind:confirm="onSportConfirm"
     bind:cancel="closeSport"
@@ -121,7 +143,7 @@
 <van-popup duration="280" show="{{showStart}}" position="bottom" round bind:close="closeStart">
   <van-picker
     columns="{{startColumns}}"
-    value="{{startHour}}"
+    default-index="{{startHour}}"
     show-toolbar
     bind:confirm="onStartConfirm"
     bind:cancel="closeStart"
@@ -132,7 +154,7 @@
 <van-popup duration="280" show="{{showEnd}}" position="bottom" round bind:close="closeEnd">
   <van-picker
     columns="{{endColumns}}"
-    value="{{endHour - startHour - 1}}"
+    default-index="{{endHour - startHour - 1}}"
     show-toolbar
     bind:confirm="onEndConfirm"
     bind:cancel="closeEnd"

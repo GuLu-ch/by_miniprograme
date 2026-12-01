@@ -7,7 +7,7 @@
 
 import { isLoggedIn, setUser } from './utils/auth';
 import { getMe } from './api/auth';
-import { LOGIN_PAGE } from './config/index';
+import { BIND_INFO_PAGE, LOGIN_PAGE } from './config/index';
 
 App<IAppOption>({
   globalData: {
@@ -30,6 +30,14 @@ App<IAppOption>({
     getMe()
       .then((user) => {
         setUser(user);
+        // 首次登录未完成性别绑定：无论是否中途退出，都必须继续完善资料
+        if (!user.gender) {
+          const pages = getCurrentPages();
+          const current = pages.length > 0 ? `/${pages[pages.length - 1].route}` : '';
+          if (current !== BIND_INFO_PAGE) {
+            wx.reLaunch({ url: BIND_INFO_PAGE });
+          }
+        }
       })
       .catch(() => {
         // 失败由 request.ts 统一处理（清除登录态并跳转登录页）

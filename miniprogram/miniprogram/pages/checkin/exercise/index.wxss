@@ -90,6 +90,10 @@
   color: var(--color-warning);
 }
 
+.link--leave-done {
+  color: var(--color-text-placeholder);
+}
+
 /* ===== 请假弹窗 ===== */
 .leave {
   padding: var(--space-xl) var(--space-lg) var(--space-lg);

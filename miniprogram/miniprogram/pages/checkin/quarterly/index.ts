@@ -4,7 +4,7 @@ import { restartAnim } from '../../../utils/animate';
  */
 
 import { getQuarterlyTasks, getMyTaskCheckins } from '../../../api/checkin';
-import { formatMonthDay, parseDate } from '../../../utils/date';
+import { formatMonthDay, formatYearMonth, parseDate } from '../../../utils/date';
 
 /** 任务类型展示 */
 const TYPE_META: Record<string, { label: string; icon: string }> = {
@@ -47,7 +47,8 @@ Page({
   async loadTasks() {
     this.setData({ loading: true });
     try {
-      const [tasks, checkins] = await Promise.all([getQuarterlyTasks(), getMyTaskCheckins()]);
+      const month = formatYearMonth(new Date());
+      const [tasks, checkins] = await Promise.all([getQuarterlyTasks(month), getMyTaskCheckins()]);
 
       // 任务 -> 最近一次打卡状态
       const statusByTask = new Map<number, string>();
@@ -76,7 +77,7 @@ Page({
 
       this.setData({
         tasks: taskViews,
-        monthText: tasks.length > 0 ? tasks[0].month : '',
+        monthText: month,
         loading: false,
       });
     } catch (err) {
@@ -99,5 +100,10 @@ Page({
       `&type=${typeKey}` +
       `&desc=${encodeURIComponent(desc || '')}`;
     wx.navigateTo({ url });
+  },
+
+  /** 查看完整的季度打卡历史 */
+  onRecords() {
+    wx.navigateTo({ url: '/pages/checkin/task-records/index' });
   },
 });

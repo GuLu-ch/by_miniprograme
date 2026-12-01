@@ -5,7 +5,7 @@ import { restartAnim } from '../../../utils/animate';
  */
 
 import { getNextDayMenu, reserveMeal } from '../../../api/canteen';
-import { confirm, success } from '../../../utils/toast';
+import { confirm, info, success } from '../../../utils/toast';
 import { ensureSettings, getMealTime } from '../../../utils/settings';
 import {
   formatDate,
@@ -13,6 +13,7 @@ import {
   formatMonthDay,
   formatTimeHM,
   MEAL_NAMES,
+  parseDateTime,
 } from '../../../utils/date';
 import type { MealType } from '../../../types/index';
 
@@ -36,6 +37,7 @@ interface MealView {
   empty: boolean;
   passed: boolean;
   menuId: number;
+  deadline: string;
   actionText: string;
 }
 
@@ -86,6 +88,7 @@ Page({
         const dishes = meal ? meal.dishes.map((dish) => dish.name) : [];
         const reserved = meal ? meal.reserved : false;
         const passed = meal ? meal.deadlinePassed : false;
+        const empty = dishes.length === 0;
         return {
           type,
           name: MEAL_NAMES[type],
@@ -93,10 +96,11 @@ Page({
           time: getMealTime(type),
           dishes,
           reserved,
-          empty: dishes.length === 0,
+          empty,
           passed,
           menuId: meal ? meal.menuId : 0,
-          actionText: passed ? '已截止' : reserved ? '取消' : '预约',
+          deadline: meal ? meal.deadline : '',
+          actionText: empty ? '暂无' : passed ? '已截止' : reserved ? '取消' : '预约',
         };
       });
 
@@ -104,7 +108,7 @@ Page({
       let deadlineText = '';
       let deadlinePassed = false;
       if (firstMeal) {
-        const deadlineDate = new Date(firstMeal.deadline);
+        const deadlineDate = parseDateTime(firstMeal.deadline);
         const isToday = formatDate(deadlineDate) === formatDate(new Date());
         const prefix = isToday ? '本日' : formatMonthDay(deadlineDate);
         deadlineText = `${prefix} ${formatTimeHM(firstMeal.deadline)} 截止`;
@@ -128,12 +132,20 @@ Page({
 
   /** 快捷预约 / 取消 */
   async onBookMeal(event: WechatMiniprogram.TouchEvent) {
-    const { type, menuId, action } = event.currentTarget.dataset as {
+    const { type, menuId, action, deadline } = event.currentTarget.dataset as {
       type: MealType;
       menuId: number;
       action: 'book' | 'cancel';
+      deadline: string;
     };
     if (!menuId || this.data.bookingType) return;
+
+    // 页面长时间停留时 deadlinePassed 会过期，点击时按当前时间再判断一次
+    if (action === 'book' && deadline && parseDateTime(deadline).getTime() <= Date.now()) {
+      info('已过预约截止时间');
+      await this.loadMenu(true);
+      return;
+    }
 
     if (action === 'cancel') {
       const confirmed = await confirm('确定取消该餐次的预约吗？');

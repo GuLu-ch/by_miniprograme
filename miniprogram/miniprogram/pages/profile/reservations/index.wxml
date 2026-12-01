@@ -31,7 +31,7 @@
       </view>
     </view>
 
-    <view class="rec-load-tip">{{finished ? '没有更多了' : '上拉加载更多'}}</view>
+    <view class="rec-load-tip">{{loadingMore ? '加载中...' : (finished ? '没有更多了' : '上拉加载更多')}}</view>
   </block>
 
   <van-empty wx:else description="还没有预约记录" />

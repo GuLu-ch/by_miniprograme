@@ -27,7 +27,7 @@ export type ReservationStatus = 'booked' | 'cancelled';
 export type FeedbackStatus = 'pending' | 'read' | 'resolved';
 
 /** 心愿菜单状态 */
-export type WishStatus = 'pending' | 'adopted' | 'rejected';
+export type WishStatus = 'pending' | 'read' | 'adopted' | 'rejected';
 
 /** 时间段 */
 /** 时间段（已改为开始/结束小时，保留类型供其他模块使用） */
@@ -120,9 +120,9 @@ export interface Wish {
   createdAt: string;
 }
 
-/** 投票记录（按天） */
+/** 投票记录（按周，一周内同一道菜只计一票） */
 export interface VoteRecord {
-  date: string;
+  weekStart: string;
   dishIds: number[];
   dishes: string[];
 }
@@ -136,7 +136,7 @@ export interface ExerciseCheckin {
   endHour: number;
   calories: number | null;
   distanceKm: number | null;
-  imageUrl: string;
+  imageUrls: string[];
   status: ReviewStatus;
   rejectReason: string | null;
 }
@@ -157,7 +157,7 @@ export interface QuarterlyTask {
 export interface Certificate {
   id: number;
   certificateName: string;
-  imageUrl: string;
+  imageUrls: string[];
   issuedDate: string | null;
   issuer: string | null;
   status: ReviewStatus;

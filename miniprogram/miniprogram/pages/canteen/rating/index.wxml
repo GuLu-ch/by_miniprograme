@@ -128,19 +128,32 @@
       </view>
     </van-tab>
 
-    <!-- ===== Tab2 按天投票 ===== -->
+    <!-- ===== Tab2 按周投票 ===== -->
     <van-tab title="本周投票">
       <view class="tab-body">
         <view class="vote-head">
           <text class="vote-head__title">本周菜品投票</text>
-          <text class="vote-head__sub">每天可多选，可随时修改</text>
+          <text class="vote-head__sub">按周多选，同一道菜只计一票</text>
         </view>
 
         <view class="tab-loading" wx:if="{{loadingVote}}">
           <van-skeleton title row="6" loading="{{true}}" />
         </view>
 
-        <block wx:elif="{{voteDays.length}}">
+        <block wx:elif="{{voteHasAny}}">
+          <view class="vote-summary">
+            <text>{{voteDirty ? '已选 ' + voteSelectedCount + ' 道' : '本周已投 ' + voteSavedCount + ' 道'}}</text>
+            <van-button
+              size="small"
+              round
+              type="primary"
+              plain="{{!voteDirty}}"
+              loading="{{voteSubmitting}}"
+              disabled="{{!voteDirty}}"
+              bind:tap="onSaveWeek"
+            >{{voteDirty ? '保存本周投票' : '已保存'}}</van-button>
+          </view>
+
           <view
             class="vote-day by-animate-in"
             wx:for="{{voteDays}}"
@@ -153,9 +166,6 @@
                 <text class="vote-day__date">{{day.dateText}}</text>
                 <van-tag wx:if="{{day.isToday}}" type="primary" plain>今天</van-tag>
               </view>
-              <text class="vote-day__count">
-                {{day.dirty ? '已选 ' + day.selectedCount + ' 道' : '已投 ' + day.savedCount + ' 道'}}
-              </text>
             </view>
 
             <view
@@ -171,7 +181,7 @@
                   <text class="vote-meal__name">{{meal.name}}</text>
                 </view>
                 <text class="vote-meal__status {{meal.finished ? 'vote-meal__status--ok' : ''}}">
-                  {{meal.finished ? '可投票' : '未就餐'}}
+                  {{meal.finished ? '可投票' : '未结束'}}
                 </text>
               </view>
 
@@ -194,25 +204,21 @@
             </view>
 
             <view class="vote-day__empty" wx:if="{{!day.hasAny}}">当日暂无菜单</view>
-
-            <view class="vote-day__foot" wx:if="{{day.hasVotable}}">
-              <van-button
-                size="small"
-                round
-                type="primary"
-                plain="{{!day.dirty}}"
-                loading="{{day.submitting}}"
-                disabled="{{!day.dirty}}"
-                data-day="{{dindex}}"
-                bind:tap="onSaveDay"
-              >
-                {{day.dirty ? '保存该日投票' : (day.savedCount ? '已保存' : '未投票')}}
-              </van-button>
-            </view>
-            <view class="vote-day__hint" wx:elif="{{day.hasAny}}">
+            <view class="vote-day__hint" wx:elif="{{!day.hasVotable}}">
               <van-icon name="clock-o" size="13px" />
               <text>当日餐次还未结束，暂不可投票</text>
             </view>
+          </view>
+
+          <view class="vote-save-bottom">
+            <van-button
+              block
+              round
+              type="primary"
+              loading="{{voteSubmitting}}"
+              disabled="{{!voteDirty}}"
+              bind:tap="onSaveWeek"
+            >{{voteDirty ? '保存本周投票' : '本周投票已保存'}}</van-button>
           </view>
         </block>
 

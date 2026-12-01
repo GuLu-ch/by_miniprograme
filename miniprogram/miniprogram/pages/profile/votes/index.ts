@@ -5,14 +5,14 @@ import { restartAnim } from '../../../utils/animate';
  */
 
 import { getMyVotes } from '../../../api/canteen';
-import { formatDate, formatMonthDay, getMonday, parseDate, weekdayCN } from '../../../utils/date';
+import { formatMonthDay, parseDate } from '../../../utils/date';
 
 interface WeekView {
   /** 本周周一日期，作为分组标识（不展示） */
   weekStart: string;
   /** 展示用日期区间，如 12/01 - 12/05 */
   rangeText: string;
-  days: { date: string; dateText: string; weekText: string; dishes: string[] }[];
+  dishes: string[];
   total: number;
 }
 
@@ -38,34 +38,18 @@ Page({
     try {
       const records = await getMyVotes();
 
-      // 以该周周一日期作为分组键
-      const grouped = new Map<string, { date: string; dateText: string; weekText: string; dishes: string[] }[]>();
-      [...records]
-        .sort((a, b) => a.date.localeCompare(b.date))
-        .forEach((record) => {
-          const date = parseDate(record.date);
-          const weekStart = formatDate(getMonday(date));
-          const days = grouped.get(weekStart) ?? [];
-          days.push({
-            date: record.date,
-            dateText: record.date.slice(5).replace('-', '/'),
-            weekText: weekdayCN(date),
-            dishes: record.dishes,
-          });
-          grouped.set(weekStart, days);
-        });
-
-      const weeks: WeekView[] = Array.from(grouped.entries())
-        .sort((a, b) => b[0].localeCompare(a[0]))
-        .map(([weekStart, days]) => {
-          const monday = parseDate(weekStart);
+      // 每个返回项已经是完整的一周，按周展示；同一道菜只出现一次
+      const weeks: WeekView[] = [...records]
+        .sort((a, b) => b.weekStart.localeCompare(a.weekStart))
+        .map((record) => {
+          const monday = parseDate(record.weekStart);
           const friday = new Date(monday);
           friday.setDate(monday.getDate() + 4);
           return {
-            weekStart,
+            weekStart: record.weekStart,
             rangeText: `${formatMonthDay(monday).replace('-', '/')} - ${formatMonthDay(friday).replace('-', '/')}`,
-            days,
-            total: days.reduce((sum, day) => sum + day.dishes.length, 0),
+            dishes: record.dishes,
+            total: record.dishes.length,
           };
         });
 

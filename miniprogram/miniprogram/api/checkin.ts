@@ -23,6 +23,14 @@ export interface ExerciseTask {
   endDate: string;
   targetValue: number | null;
   departmentIds: number[];
+  /** 当前用户已提交次数（含待审核、已通过、已驳回） */
+  submittedCount: number;
+  /** 当前用户待审核次数 */
+  pendingCount: number;
+  /** 当前用户审核通过次数 */
+  approvedCount: number;
+  /** 当前用户被驳回次数 */
+  rejectedCount: number;
 }
 
 /** 运动打卡记录 */
@@ -60,6 +68,7 @@ export interface LeaveRecord {
   startDate: string;
   endDate: string;
   status: string;
+  rejectReason: string | null;
   createdAt: string;
 }
 

@@ -4,7 +4,7 @@ import { restartAnim } from '../../../utils/animate';
  * 汇总本周运动、本月任务与证书数量，并提供三个入口。
  */
 
-import { getExerciseTasks, getMyExerciseCheckins, getQuarterlyTasks, getMyCertificates } from '../../../api/checkin';
+import { getExerciseTasks, getQuarterlyTasks, getMyCertificates } from '../../../api/checkin';
 import { formatDate, formatYearMonth, getMonday } from '../../../utils/date';
 
 interface Entry {
@@ -43,30 +43,25 @@ Page({
     const month = formatYearMonth(new Date());
 
     try {
-      const [tasks, checkins, quarterlies, certificates] = await Promise.all([
+      const [tasks, quarterlies, certificates] = await Promise.all([
         getExerciseTasks(weekStart).catch(() => []),
-        getMyExerciseCheckins(1, 50).catch(() => ({ total: 0, list: [] })),
         getQuarterlyTasks(month).catch(() => []),
         getMyCertificates().catch(() => []),
       ]);
 
-      // 本周打卡次数（按打卡日期统计）
-      const today = new Date();
-      const monday = new Date(today);
-      monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-      const start = formatDate(monday);
-      const endDate = new Date(monday);
-      endDate.setDate(monday.getDate() + 6);
-      const end = formatDate(endDate);
-      const weekCount = checkins.list.filter((item) => item.checkinDate >= start && item.checkinDate <= end).length;
-
-      const target = tasks.length > 0 ? tasks[0].targetValue : null;
+      // 直接使用后端按任务统计的审核通过次数，避免把待审/驳回算作完成
+      const currentTask = tasks.length > 0 ? tasks[0] : null;
+      const weekCount = currentTask?.approvedCount ?? 0;
+      const pendingCount = currentTask?.pendingCount ?? 0;
+      const target = currentTask?.targetValue ?? null;
       const entries: Entry[] = [
         {
           key: 'exercise',
           icon: 'fire-o',
           title: '运动打卡',
-          desc: target ? `本周已打卡 ${weekCount} 次 · 目标 ${target} 次` : `本周已打卡 ${weekCount} 次`,
+          desc: target
+            ? `已通过 ${weekCount} 次 · 目标 ${target} 次${pendingCount ? ` · 待审 ${pendingCount} 次` : ''}`
+            : `已通过 ${weekCount} 次${pendingCount ? ` · 待审 ${pendingCount} 次` : ''}`,
           url: '/pages/checkin/exercise/index',
           progress: target ? Math.min(100, Math.round((weekCount / target) * 100)) : 0,
           progressText: target ? `${weekCount}/${target}` : `${weekCount}`,

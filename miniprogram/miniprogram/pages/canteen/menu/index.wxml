@@ -61,6 +61,7 @@
             disabled="{{item.passed}}"
             data-menu-id="{{item.menuId}}"
             data-action="{{item.reserved ? 'cancel' : 'book'}}"
+            data-deadline="{{item.deadline}}"
             bind:tap="onReserve"
           >
             {{item.actionText}}

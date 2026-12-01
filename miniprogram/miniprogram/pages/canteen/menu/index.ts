@@ -16,6 +16,7 @@ import {
   formatMonthDay,
   formatTimeHM,
   getMonday,
+  parseDateTime,
   getNextMealDate,
   getWeekdays,
   isWeekend,
@@ -45,6 +46,7 @@ interface MealPanel {
   menuId: number;
   reserved: boolean;
   passed: boolean;
+  deadline: string;
   deadlineText: string;
   actionText: string;
 }
@@ -165,7 +167,10 @@ Page({
         menuId: meal ? meal.menuId : 0,
         reserved,
         passed,
-        deadlineText: meal ? `截止 ${formatMonthDay(new Date(meal.deadline))} ${formatTimeHM(meal.deadline)}` : '',
+        deadline: meal ? meal.deadline : '',
+        deadlineText: meal
+          ? `截止 ${formatMonthDay(parseDateTime(meal.deadline))} ${formatTimeHM(meal.deadline)}`
+          : '',
         actionText,
       };
     });
@@ -229,7 +234,15 @@ Page({
   async onReserve(event: WechatMiniprogram.TouchEvent) {
     const menuId = Number(event.currentTarget.dataset.menuId);
     const action = event.currentTarget.dataset.action as 'book' | 'cancel';
+    const deadline = event.currentTarget.dataset.deadline as string;
     if (!menuId) return;
+
+    // 页面跨过截止时刻后，按钮快照可能已过期，提交前重新校验
+    if (action === 'book' && deadline && parseDateTime(deadline).getTime() <= Date.now()) {
+      info('已过预约截止时间');
+      await this.loadWeek(this.data.weekStart, this.data.activeIndex);
+      return;
+    }
 
     if (action === 'cancel') {
       const confirmed = await confirm('确定取消该餐次的预约吗？');

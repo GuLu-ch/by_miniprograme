@@ -98,16 +98,27 @@ export const MEAL_TIMES: Record<string, string> = {
   dinner: '17:30 - 19:30',
 };
 
+/**
+ * 解析后端日期时间 `YYYY-MM-DD HH:mm:ss`。
+ * 部分 iOS WebView 不支持空格分隔格式，因此按字段手动构造 Date。
+ */
+export const parseDateTime = (value: string): Date => {
+  const [datePart = '', timePart = '00:00:00'] = value.trim().split(/\s+/);
+  const [year, month, day] = datePart.split('-').map(Number);
+  const [hour = 0, minute = 0, second = 0] = timePart.split(':').map(Number);
+  return new Date(year, (month || 1) - 1, day || 1, hour, minute, second);
+};
+
 /** 格式化为「20:00」 */
 export const formatTimeHM = (value: string): string => {
-  const date = new Date(value);
+  const date = parseDateTime(value);
   if (Number.isNaN(date.getTime())) return value;
   return `${`${date.getHours()}`.padStart(2, '0')}:${`${date.getMinutes()}`.padStart(2, '0')}`;
 };
 
 /** 格式化为「2026-11-30 20:00」 */
 export const formatDateTime = (value: string): string => {
-  const date = new Date(value);
+  const date = parseDateTime(value);
   if (Number.isNaN(date.getTime())) return value;
   return `${formatDate(date)} ${formatTimeHM(value)}`;
 };

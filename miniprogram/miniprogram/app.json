@@ -15,6 +15,7 @@
     "pages/checkin/exercise-records/index",
     "pages/checkin/quarterly/index",
     "pages/checkin/task-checkin/index",
+    "pages/checkin/task-records/index",
     "pages/checkin/certificate/index",
     "pages/profile/taste/index",
     "pages/profile/reservations/index",

@@ -57,10 +57,6 @@ interface VoteDay {
   dateText: string;
   isToday: boolean;
   meals: VoteMealView[];
-  savedCount: number;
-  selectedCount: number;
-  dirty: boolean;
-  submitting: boolean;
   /** 当天是否有任何菜单 */
   hasAny: boolean;
   /** 当天是否有可投票的餐次 */
@@ -77,9 +73,15 @@ Page({
     days: [] as DayCard[],
     submittingKey: '',
 
-    /** 按天投票 */
+    /** 按周投票 */
     loadingVote: true,
+    voteWeekStart: '',
     voteDays: [] as VoteDay[],
+    voteHasAny: false,
+    voteSavedCount: 0,
+    voteSelectedCount: 0,
+    voteDirty: false,
+    voteSubmitting: false,
   },
 
   onShow() {
@@ -207,23 +209,18 @@ Page({
       const voteDays: VoteDay[] = board.map((day) => {
         const voted = new Set<number>(day.votedDishIds);
         const meals: VoteMealView[] = [];
-        let savedCount = 0;
 
         MEAL_ORDER.forEach((type) => {
           const meal = day.meals[type];
           if (!meal) return;
-          const dishes: VoteDishView[] = meal.dishes.map((dish) => {
-            // 只有已就餐餐次的菜品才算有效投票
-            const checked = meal.finished && voted.has(dish.id);
-            if (checked) savedCount += 1;
-            return {
-              id: dish.id,
-              name: dish.name,
-              category: dish.category,
-              checked,
-              votable: meal.finished,
-            };
-          });
+          const dishes: VoteDishView[] = meal.dishes.map((dish) => ({
+            id: dish.id,
+            name: dish.name,
+            category: dish.category,
+            // 投票以「周」为单位，同一道菜一周只计一票
+            checked: meal.finished && voted.has(dish.id),
+            votable: meal.finished,
+          }));
           meals.push({ type, name: MEAL_NAMES[type], finished: meal.finished, dishes });
         });
 
@@ -232,81 +229,101 @@ Page({
           dateText: formatDateLabel(day.date),
           isToday: day.date === today,
           meals,
-          savedCount,
-          selectedCount: savedCount,
-          dirty: false,
-          submitting: false,
           hasAny: meals.length > 0,
           hasVotable: meals.some((meal) => meal.finished),
         };
       });
 
-      this.setData({ voteDays, loadingVote: false });
+      const saved = this.countSelected(voteDays);
+      this.setData({
+        voteWeekStart: weekStart,
+        voteDays,
+        voteHasAny: voteDays.some((day) => day.hasAny),
+        voteSavedCount: saved,
+        voteSelectedCount: saved,
+        voteDirty: false,
+        loadingVote: false,
+      });
     } catch (err) {
       console.warn('加载投票面板失败', err);
       this.setData({ loadingVote: false });
     }
   },
 
+  /** 汇总当前选中的菜品数量（同一菜品只计一次） */
+  countSelected(days: VoteDay[]): number {
+    const ids = new Set<number>();
+    days.forEach((day) => {
+      day.meals.forEach((meal) => {
+        meal.dishes.forEach((dish) => {
+          if (dish.checked && dish.votable) ids.add(dish.id);
+        });
+      });
+    });
+    return ids.size;
+  },
+
   /** 勾选 / 取消某道菜 */
   onToggleDish(event: WechatMiniprogram.TouchEvent) {
     const { day, meal, dish } = event.currentTarget.dataset as { day: number; meal: number; dish: number };
     const dayData = this.data.voteDays[day];
-    if (!dayData || dayData.submitting) return;
+    if (!dayData || this.data.voteSubmitting) return;
     const mealData = dayData.meals[meal];
     if (!mealData) return;
     const cell = mealData.dishes[dish];
     if (!cell) return;
 
-    // 未就餐的餐次不可投票
+    // 未结束的餐次不可投票
     if (!cell.votable) {
-      wx.showToast({ title: '该餐次还未就餐，暂不可投票', icon: 'none' });
+      wx.showToast({ title: '该餐次还未结束，暂不可投票', icon: 'none' });
       return;
     }
 
     const nextChecked = !cell.checked;
-    // 重新统计当天已选数量
-    let selectedCount = 0;
-    dayData.meals.forEach((item, mealIndex) => {
-      item.dishes.forEach((dishItem, dishIndex) => {
-        const isTarget = mealIndex === meal && dishIndex === dish;
-        if (isTarget ? nextChecked : dishItem.checked) selectedCount += 1;
-      });
-    });
-
+    // 同一道菜可能在多个餐次出现，勾选状态必须同步，否则无法取消
+    const voteDays = this.data.voteDays.map((item) => ({
+      ...item,
+      meals: item.meals.map((mealItem) => ({
+        ...mealItem,
+        dishes: mealItem.dishes.map((dishItem) =>
+          dishItem.id === cell.id ? { ...dishItem, checked: nextChecked } : dishItem
+        ),
+      })),
+    }));
     this.setData({
-      [`voteDays[${day}].meals[${meal}].dishes[${dish}].checked`]: nextChecked,
-      [`voteDays[${day}].dirty`]: true,
-      [`voteDays[${day}].selectedCount`]: selectedCount,
+      voteDays,
+      voteDirty: true,
+      voteSelectedCount: this.countSelected(voteDays),
     });
   },
 
-  /** 保存某一天的投票 */
-  async onSaveDay(event: WechatMiniprogram.TouchEvent) {
-    const day = Number(event.currentTarget.dataset.day);
-    const dayData = this.data.voteDays[day];
-    if (!dayData || dayData.submitting || !dayData.dirty) return;
+  /** 一次性保存本周投票；同一道菜在本周只计一票 */
+  async onSaveWeek() {
+    if (!this.data.voteDirty || this.data.voteSubmitting) return;
 
-    const dishIds: number[] = [];
-    dayData.meals.forEach((meal) => {
-      meal.dishes.forEach((dish) => {
-        if (dish.checked && dish.votable) dishIds.push(dish.id);
+    const ids = new Set<number>();
+    this.data.voteDays.forEach((day) => {
+      day.meals.forEach((meal) => {
+        meal.dishes.forEach((dish) => {
+          if (dish.checked && dish.votable) ids.add(dish.id);
+        });
       });
     });
+    const dishIds = Array.from(ids);
 
-    this.setData({ [`voteDays[${day}].submitting`]: true });
+    this.setData({ voteSubmitting: true });
     try {
-      await submitVotes(dayData.date, dishIds);
-      success(dishIds.length > 0 ? `已保存 ${dishIds.length} 道菜` : '已清空该日投票');
+      await submitVotes(this.data.voteWeekStart, dishIds);
+      success(dishIds.length > 0 ? `已保存本周 ${dishIds.length} 票` : '已清空本周投票');
       this.setData({
-        [`voteDays[${day}].savedCount`]: dishIds.length,
-        [`voteDays[${day}].selectedCount`]: dishIds.length,
-        [`voteDays[${day}].dirty`]: false,
+        voteSavedCount: dishIds.length,
+        voteSelectedCount: dishIds.length,
+        voteDirty: false,
       });
     } catch (err) {
       console.warn('保存投票失败', err);
     } finally {
-      this.setData({ [`voteDays[${day}].submitting`]: false });
+      this.setData({ voteSubmitting: false });
     }
   },
 });

@@ -74,7 +74,12 @@
 
   <block wx:elif="{{list.length}}">
     <view class="rec-card cert-card reveal" style="animation-delay: {{index * 55}}ms" wx:for="{{list}}" wx:key="id">
-      <view class="cert-thumb-wrap">
+      <view
+        class="cert-thumb-wrap"
+        bind:tap="onPreview"
+        data-record="{{index}}"
+        data-index="0"
+      >
         <image class="cert-thumb" src="{{item.cover}}" mode="aspectFill" />
         <text class="cert-thumb__more" wx:if="{{item.extraCount > 0}}">+{{item.extraCount}}</text>
       </view>

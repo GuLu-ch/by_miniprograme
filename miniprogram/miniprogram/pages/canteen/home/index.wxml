@@ -50,11 +50,12 @@
             round
             type="{{item.reserved ? 'default' : 'primary'}}"
             plain="{{item.reserved}}"
-            disabled="{{item.passed}}"
+            disabled="{{item.passed || item.empty}}"
             loading="{{bookingType === item.type}}"
             data-type="{{item.type}}"
             data-menu-id="{{item.menuId}}"
             data-action="{{item.reserved ? 'cancel' : 'book'}}"
+            data-deadline="{{item.deadline}}"
             catch:tap="onBookMeal"
           >
             {{item.actionText}}
