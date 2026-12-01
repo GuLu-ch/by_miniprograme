@@ -1,0 +1,89 @@
+{
+  "pages": [
+    "pages/canteen/home/index",
+    "pages/checkin/index/index",
+    "pages/profile/index/index",
+    "pages/login/index/index",
+    "pages/profile/bind-info/index",
+    "pages/canteen/menu/index",
+    "pages/canteen/feedback/index",
+    "pages/canteen/feedback-records/index",
+    "pages/canteen/rating/index",
+    "pages/canteen/wish/index",
+    "pages/canteen/wish-records/index",
+    "pages/checkin/exercise/index",
+    "pages/checkin/exercise-records/index",
+    "pages/checkin/quarterly/index",
+    "pages/checkin/task-checkin/index",
+    "pages/checkin/certificate/index",
+    "pages/profile/taste/index",
+    "pages/profile/reservations/index",
+    "pages/profile/votes/index"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "博涯小程序",
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#f7f8fa",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#969799",
+    "selectedColor": "#1989fa",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/canteen/home/index",
+        "text": "食堂",
+        "iconPath": "assets/tabbar/canteen.png",
+        "selectedIconPath": "assets/tabbar/canteen-active.png"
+      },
+      {
+        "pagePath": "pages/checkin/index/index",
+        "text": "打卡",
+        "iconPath": "assets/tabbar/checkin.png",
+        "selectedIconPath": "assets/tabbar/checkin-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index/index",
+        "text": "我的",
+        "iconPath": "assets/tabbar/profile.png",
+        "selectedIconPath": "assets/tabbar/profile-active.png"
+      }
+    ]
+  },
+  "usingComponents": {
+    "form-row": "/components/form-row/index",
+    "image-uploader": "/components/image-uploader/index",
+    "status-tag": "/components/status-tag/index",
+    "van-button": "@vant/weapp/button/index",
+    "van-cell": "@vant/weapp/cell/index",
+    "van-cell-group": "@vant/weapp/cell-group/index",
+    "van-checkbox": "@vant/weapp/checkbox/index",
+    "van-checkbox-group": "@vant/weapp/checkbox-group/index",
+    "van-datetime-picker": "@vant/weapp/datetime-picker/index",
+    "van-divider": "@vant/weapp/divider/index",
+    "van-empty": "@vant/weapp/empty/index",
+    "van-field": "@vant/weapp/field/index",
+    "van-icon": "@vant/weapp/icon/index",
+    "van-loading": "@vant/weapp/loading/index",
+    "van-picker": "@vant/weapp/picker/index",
+    "van-popup": "@vant/weapp/popup/index",
+    "van-progress": "@vant/weapp/progress/index",
+    "van-radio": "@vant/weapp/radio/index",
+    "van-radio-group": "@vant/weapp/radio-group/index",
+    "van-rate": "@vant/weapp/rate/index",
+    "van-skeleton": "@vant/weapp/skeleton/index",
+    "van-stepper": "@vant/weapp/stepper/index",
+    "van-tab": "@vant/weapp/tab/index",
+    "van-tabs": "@vant/weapp/tabs/index",
+    "van-tag": "@vant/weapp/tag/index",
+    "van-uploader": "@vant/weapp/uploader/index"
+  },
+  "style": "v2",
+  "componentFramework": "glass-easel",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

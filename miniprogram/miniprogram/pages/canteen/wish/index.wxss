@@ -1,0 +1,29 @@
+/* 心愿菜单 */
+.intro {
+  margin-top: var(--space-sm);
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+}
+
+.optional {
+  font-size: 24rpx;
+  font-weight: 400;
+  color: var(--color-text-placeholder);
+}
+
+.submit-area {
+  margin-top: var(--space-lg);
+}
+
+.link-row {
+  margin-top: var(--space-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  color: var(--color-primary);
+}
+
+.link-row text {
+  margin-right: 6rpx;
+}

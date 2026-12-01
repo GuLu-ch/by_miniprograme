@@ -1,0 +1,77 @@
+<!-- 口味偏好设置 -->
+<view class="taste-page {{animOn ? 'anim-on' : ''}}">
+  <view class="by-card by-animate-in">
+    <view class="by-title">口味偏好</view>
+    <view class="group-hint">选择了的标签会提交给食堂参考</view>
+
+    <view class="tag-cloud">
+      <view
+        class="tag {{item.checked ? 'tag--checked' : ''}}"
+        wx:for="{{preferenceItems}}"
+        wx:key="name"
+        bind:tap="onToggle"
+        data-group="preference"
+        data-index="{{index}}"
+      >
+        {{item.name}}
+      </view>
+    </view>
+
+    <view class="custom-row">
+      <view class="custom-input">
+        <van-field
+          value="{{preferenceInput}}"
+          maxlength="12"
+          placeholder="添加自定义偏好，如「爱吃鱼」"
+          border="{{false}}"
+          bind:change="onPreferenceInput"
+        />
+      </view>
+      <view class="add-btn" catch:tap="onAddPreference">添加</view>
+    </view>
+  </view>
+
+  <view class="by-card by-animate-in by-animate-in--1">
+    <view class="by-title">忌口</view>
+    <view class="group-hint">过敏原与不吃的食材，食堂会尽量避开</view>
+
+    <view class="tag-cloud">
+      <view
+        class="tag tag--taboo {{item.checked ? 'tag--checked' : ''}}"
+        wx:for="{{tabooItems}}"
+        wx:key="name"
+        bind:tap="onToggle"
+        data-group="taboo"
+        data-index="{{index}}"
+      >
+        {{item.checked ? '✕ ' : ''}}{{item.name}}
+      </view>
+    </view>
+
+    <view class="custom-row">
+      <view class="custom-input">
+        <van-field
+          value="{{tabooInput}}"
+          maxlength="12"
+          placeholder="添加自定义忌口"
+          border="{{false}}"
+          bind:change="onTabooInput"
+        />
+      </view>
+      <view class="add-btn add-btn--danger" catch:tap="onAddTaboo">添加</view>
+    </view>
+  </view>
+
+  <view class="save-area">
+    <van-button
+      type="primary"
+      block
+      round
+      loading="{{saving}}"
+      disabled="{{!dirty}}"
+      bind:tap="onSave"
+    >
+      {{dirty ? '保存' : '已保存'}}
+    </van-button>
+  </view>
+</view>

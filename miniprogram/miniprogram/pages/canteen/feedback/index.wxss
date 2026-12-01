@@ -1,0 +1,35 @@
+/* 意见反馈 */
+.intro {
+  margin-top: var(--space-sm);
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+}
+
+.anon-tip {
+  margin-top: var(--space-md);
+  display: flex;
+  align-items: center;
+}
+
+.anon-tip__text {
+  margin-left: var(--space-xs);
+  font-size: 24rpx;
+  color: var(--color-text-placeholder);
+}
+
+.submit-area {
+  margin-top: var(--space-lg);
+}
+
+.link-row {
+  margin-top: var(--space-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  color: var(--color-primary);
+}
+
+.link-row text {
+  margin-right: 6rpx;
+}

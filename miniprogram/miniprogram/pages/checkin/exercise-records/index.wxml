@@ -1,0 +1,37 @@
+<!-- 我的运动打卡记录 -->
+<view class="rec-page {{animOn ? 'anim-on' : ''}}">
+  <view class="rec-summary">
+    <text class="rec-summary__label">运动打卡</text>
+    <text class="rec-summary__value">共 {{list.length}} 条</text>
+  </view>
+
+  <view class="rec-loading" wx:if="{{loading}}">
+    <van-skeleton title row="4" loading="{{true}}" />
+  </view>
+
+  <block wx:elif="{{list.length}}">
+    <view class="rec-card ex-card reveal" style="animation-delay: {{index * 50}}ms" wx:for="{{list}}" wx:key="id">
+      <view class="ex-thumb-wrap">
+        <image class="ex-thumb" src="{{item.cover}}" mode="aspectFill" />
+        <text class="ex-thumb__more" wx:if="{{item.extraCount > 0}}">+{{item.extraCount}}</text>
+      </view>
+
+      <view class="ex-body">
+        <view class="ex-body__head">
+          <text class="ex-body__title">{{item.sportType}}</text>
+          <status-tag mode="review" status="{{item.status}}" />
+        </view>
+
+        <view class="ex-body__meta">{{item.dateText}} · {{item.slotText}}</view>
+
+        <view class="rec-tags ex-body__metrics" wx:if="{{item.metricText}}">
+          <text class="rec-tag">{{item.metricText}}</text>
+        </view>
+
+        <view class="ex-body__reason" wx:if="{{item.rejectReason}}">驳回原因：{{item.rejectReason}}</view>
+      </view>
+    </view>
+  </block>
+
+  <van-empty wx:else description="还没有打卡记录" />
+</view>

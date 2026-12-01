@@ -1,0 +1,19 @@
+{
+  "name": "by-miniprogram",
+  "version": "1.0.0",
+  "description": "博涯小程序（员工端）：食堂、打卡、个人中心",
+  "scripts": {},
+  "keywords": [
+    "miniprogram",
+    "wechat"
+  ],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@vant/weapp": "^1.11.7"
+  },
+  "devDependencies": {
+    "miniprogram-api-typings": "^5.3.1",
+    "typescript": "^5.9.3"
+  }
+}

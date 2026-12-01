@@ -1,0 +1,54 @@
+<!-- 心愿菜单 -->
+<view class="by-page {{animOn ? 'anim-on' : ''}}">
+  <view class="by-card by-animate-in">
+    <view class="by-title">心愿菜单</view>
+    <view class="intro">写下想吃的菜，食堂会参考大家的需求调整菜单</view>
+
+    <view class="field-block">
+      <text class="field-block__label">菜名<text class="required">*</text></text>
+      <view class="field-block__input">
+        <van-field
+          value="{{dishName}}"
+          maxlength="100"
+          placeholder="例如：酸菜鱼"
+          border="{{false}}"
+          bind:change="onDishNameChange"
+        />
+      </view>
+    </view>
+
+    <view class="field-block">
+      <text class="field-block__label">想吃的理由<text class="optional">（选填）</text></text>
+      <view class="field-block__input">
+        <van-field
+          value="{{reason}}"
+          type="textarea"
+          maxlength="500"
+          show-word-limit
+          autosize="{{textareaAutosize}}"
+          placeholder="说说为什么想吃这道菜"
+          border="{{false}}"
+          bind:change="onReasonChange"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view class="submit-area by-animate-in by-animate-in--2">
+    <van-button
+      type="primary"
+      block
+      round
+      loading="{{submitting}}"
+      disabled="{{!canSubmit}}"
+      bind:tap="onSubmit"
+    >
+      提交心愿
+    </van-button>
+  </view>
+
+  <view class="link-row by-animate-in by-animate-in--3" bind:tap="onRecords">
+    <text>查看我的心愿记录</text>
+    <van-icon name="arrow" size="12px" />
+  </view>
+</view>

@@ -1,0 +1,11 @@
+<view class="form-row {{last ? 'form-row--last' : ''}}">
+  <text class="form-row__label">{{label}}</text>
+  <view class="form-row__right">
+    <slot></slot>
+    <text
+      wx:if="{{value}}"
+      class="form-row__value {{highlight ? 'form-row__value--highlight' : ''}}"
+    >{{value}}</text>
+    <van-icon wx:if="{{arrow}}" name="arrow" size="12px" color="#c8c9cc" custom-class="form-row__arrow" />
+  </view>
+</view>

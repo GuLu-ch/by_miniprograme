@@ -1,0 +1,51 @@
+<!-- 季度任务 -->
+<view class="rec-page {{animOn ? 'anim-on' : ''}}">
+  <view class="rec-summary">
+    <text class="rec-summary__label">{{monthText ? monthText + ' 任务' : '季度任务'}}</text>
+    <text class="rec-summary__value">{{tasks.length}} 个</text>
+  </view>
+
+  <view class="rec-loading" wx:if="{{loading}}">
+    <van-skeleton title row="4" loading="{{true}}" />
+  </view>
+
+  <block wx:elif="{{tasks.length}}">
+    <view class="rec-card reveal" style="animation-delay: {{index * 55}}ms" wx:for="{{tasks}}" wx:key="id">
+      <view class="rec-card__head">
+        <view class="q-type q-type--{{item.typeKey}}">
+          <van-icon name="{{item.icon}}" size="13px" />
+          <text class="q-type__text">{{item.typeLabel}}</text>
+        </view>
+        <status-tag mode="review" status="{{item.status}}" />
+      </view>
+
+      <view class="q-title">{{item.title}}</view>
+      <view class="rec-card__body" wx:if="{{item.description}}">{{item.description}}</view>
+
+      <view class="q-meta">
+        <text class="q-meta__item" wx:if="{{item.targetText}}">{{item.targetText}}</text>
+        <text class="q-meta__item">{{item.dateText}}</text>
+      </view>
+
+      <view class="rec-card__foot">
+        <text class="rec-card__time">需上传打卡照片</text>
+        <van-button
+          size="small"
+          round
+          type="primary"
+          plain="{{item.done}}"
+          disabled="{{item.done}}"
+          data-id="{{item.id}}"
+          data-title="{{item.title}}"
+          data-type-key="{{item.typeKey}}"
+          data-desc="{{item.description}}"
+          bind:tap="onGoCheckin"
+        >
+          {{item.done ? '已打卡' : '去打卡'}}
+        </van-button>
+      </view>
+    </view>
+  </block>
+
+  <van-empty wx:else description="本月暂无任务" />
+</view>

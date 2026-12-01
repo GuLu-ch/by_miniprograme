@@ -1,0 +1,15 @@
+# 依赖
+node_modules/
+miniprogram/miniprogram_npm/
+
+# TypeScript 编译产物（由开发者工具自动编译）
+miniprogram/miniprogram/**/*.js
+miniprogram/miniprogram/**/*.js.map
+!miniprogram/miniprogram/miniprogram_npm/**
+
+# 开发者工具私有配置
+project.private.config.json
+
+# 系统文件
+.DS_Store
+Thumbs.db

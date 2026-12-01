@@ -1,0 +1,261 @@
+"""
+test_admin.py —— 后台管理接口测试
+覆盖：用户 CRUD、部门 CRUD、菜品 CRUD、菜单 Excel 导入导出、就餐统计。
+"""
+
+from datetime import date, timedelta
+from io import BytesIO
+
+from fastapi.testclient import TestClient
+from openpyxl import load_workbook
+
+from app.main import app
+
+ADMIN_PHONE = '13800000001'
+STAFF_PHONE = '13800000003'
+
+TODAY = date.today()
+MONDAY = TODAY - timedelta(days=TODAY.weekday())
+NEXT_MONDAY = MONDAY + timedelta(days=7)
+NEW_PHONE = '13900000001'
+NEW_CHEF_PHONE = '13900000002'
+
+
+def _client() -> TestClient:
+    return TestClient(app)
+
+
+def _admin(client: TestClient) -> dict[str, str]:
+    body = client.post('/api/auth/admin-login', json={'account': ADMIN_PHONE, 'password': 'admin123'}).json()
+    assert body['code'] == 0, body
+    return {'Authorization': f"Bearer {body['data']['token']}"}
+
+
+def _staff(client: TestClient, phone: str = STAFF_PHONE) -> dict[str, str]:
+    body = client.post('/api/auth/wx-login', json={'code': f'code-{phone}', 'phone': phone}).json()
+    assert body['code'] == 0, body
+    return {'Authorization': f"Bearer {body['data']['token']}"}
+
+
+# ===== 用户管理 =====
+
+def test_user_create_list_update_and_status() -> None:
+    with _client() as client:
+        admin = _admin(client)
+        departments = client.get('/api/departments', headers=admin).json()['data']
+        dept_id = departments[0]['id']
+
+        # 新增
+        created = client.post(
+            '/api/users',
+            json={'name': '测试员工', 'phone': NEW_PHONE, 'role': 'staff', 'departmentIds': [dept_id]},
+            headers=admin,
+        ).json()
+        assert created['code'] == 0, created
+
+        # 重复手机号
+        duplicated = client.post(
+            '/api/users',
+            json={'name': '重复', 'phone': NEW_PHONE, 'role': 'staff'},
+            headers=admin,
+        ).json()
+        assert duplicated['code'] == 2001
+
+        # 列表搜索
+        listing = client.get('/api/users', params={'keyword': NEW_PHONE}, headers=admin).json()
+        assert listing['code'] == 0
+        assert listing['data']['total'] >= 1
+        target = next(item for item in listing['data']['list'] if item['phone'] == NEW_PHONE)
+        assert target['departments'][0]['id'] == dept_id
+
+        # 修改
+        updated = client.put(
+            f"/api/users/{target['id']}",
+            json={'name': '测试员工改', 'phone': NEW_PHONE, 'role': 'staff', 'departmentIds': [dept_id]},
+            headers=admin,
+        ).json()
+        assert updated['code'] == 0
+
+        # 停用后无法登录
+        assert client.put(f"/api/users/{target['id']}/status", json={'isActive': False}, headers=admin).json()['code'] == 0
+        denied = client.post('/api/auth/wx-login', json={'code': 'x', 'phone': NEW_PHONE}).json()
+        assert denied['code'] == 1002
+
+        # 恢复
+        assert client.put(f"/api/users/{target['id']}/status", json={'isActive': True}, headers=admin).json()['code'] == 0
+
+
+def test_chef_password_reset() -> None:
+    with _client() as client:
+        admin = _admin(client)
+
+        created = client.post(
+            '/api/users',
+            json={'name': '测试厨师', 'phone': NEW_CHEF_PHONE, 'role': 'chef', 'password': 'chef666'},
+            headers=admin,
+        ).json()
+        assert created['code'] == 0, created
+
+        # 后台登录成功
+        login = client.post('/api/auth/admin-login', json={'account': NEW_CHEF_PHONE, 'password': 'chef666'}).json()
+        assert login['code'] == 0
+
+        # 重置密码
+        user_id = created['data']['id']
+        assert client.put(f'/api/users/{user_id}/password', json={'password': 'newpass123'}, headers=admin).json()['code'] == 0
+
+        old = client.post('/api/auth/admin-login', json={'account': NEW_CHEF_PHONE, 'password': 'chef666'}).json()
+        assert old['code'] == 2001
+        new = client.post('/api/auth/admin-login', json={'account': NEW_CHEF_PHONE, 'password': 'newpass123'}).json()
+        assert new['code'] == 0
+
+
+def test_unbind_openid() -> None:
+    with _client() as client:
+        admin = _admin(client)
+        staff = _staff(client)
+
+        me = client.get('/api/auth/me', headers=staff).json()['data']
+        assert client.delete(f"/api/users/{me['id']}/openid", headers=admin).json()['code'] == 0
+
+        # 解绑后可以重新绑定
+        again = _staff(client)
+        assert client.get('/api/auth/me', headers=again).json()['code'] == 0
+
+
+# ===== 部门管理 =====
+
+def test_department_crud_and_delete_guard() -> None:
+    with _client() as client:
+        admin = _admin(client)
+
+        created = client.post('/api/departments', json={'name': '测试部'}, headers=admin).json()
+        assert created['code'] == 0, created
+        dept_id = created['data']['id']
+
+        # 重名
+        assert client.post('/api/departments', json={'name': '测试部'}, headers=admin).json()['code'] == 2001
+
+        assert client.put(f'/api/departments/{dept_id}', json={'name': '测试部改'}, headers=admin).json()['code'] == 0
+        assert client.delete(f'/api/departments/{dept_id}', headers=admin).json()['code'] == 0
+
+        # 有成员的部门不可删除
+        departments = client.get('/api/departments', headers=admin).json()['data']
+        used_id = departments[0]['id']
+        blocked = client.delete(f'/api/departments/{used_id}', headers=admin).json()
+        assert blocked['code'] == 2001
+
+
+# ===== 菜品管理 =====
+
+def test_dish_crud_and_guard() -> None:
+    with _client() as client:
+        admin = _admin(client)
+
+        created = client.post('/api/dishes', json={'name': '测试菜', 'category': '荤菜'}, headers=admin).json()
+        assert created['code'] == 0, created
+        dish_id = created['data']['id']
+
+        assert client.post('/api/dishes', json={'name': '测试菜'}, headers=admin).json()['code'] == 2001
+        assert client.put(f'/api/dishes/{dish_id}', json={'name': '测试菜改', 'category': '素菜'}, headers=admin).json()['code'] == 0
+        assert client.delete(f'/api/dishes/{dish_id}', headers=admin).json()['code'] == 0
+
+        # 已被菜单引用的菜品不可删除
+        dishes = client.get('/api/dishes', headers=admin).json()['data']
+        used = next(item for item in dishes if item['name'] == '红烧肉')
+        blocked = client.delete(f"/api/dishes/{used['id']}", headers=admin).json()
+        assert blocked['code'] == 2001
+
+
+# ===== 菜单 Excel =====
+
+def test_menu_export_and_import() -> None:
+    with _client() as client:
+        admin = _admin(client)
+
+        exported = client.get('/api/menus/export', params={'startDate': NEXT_MONDAY.isoformat()}, headers=admin)
+        assert exported.status_code == 200
+        assert len(exported.content) > 1000
+        assert 'spreadsheetml' in exported.headers['content-type']
+
+        # 把导出的内容重新导入同一周
+        imported = client.post(
+            '/api/menus/import',
+            params={'startDate': NEXT_MONDAY.isoformat()},
+            files={
+                'file': (
+                    'menu.xlsx',
+                    exported.content,
+                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                )
+            },
+            headers=admin,
+        ).json()
+        assert imported['code'] == 0, imported
+        assert imported['data']['updated'] >= 1
+
+        # 修改 Excel 中某个餐次的菜品后重新导入，应整餐替换
+        workbook = load_workbook(BytesIO(exported.content))
+        sheet = workbook.active
+        target_date = ''
+        target_meal = ''
+        for row in sheet.iter_rows(min_row=2):
+            if row[2].value:
+                target_date = str(row[0].value)[:10]
+                target_meal = str(row[1].value).strip()
+                row[2].value = '导入测试菜'
+                break
+        assert target_date and target_meal
+
+        buffer = BytesIO()
+        workbook.save(buffer)
+        replaced = client.post(
+            '/api/menus/import',
+            params={'startDate': NEXT_MONDAY.isoformat()},
+            files={
+                'file': (
+                    'menu.xlsx',
+                    buffer.getvalue(),
+                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                )
+            },
+            headers=admin,
+        ).json()
+        assert replaced['code'] == 0, replaced
+
+        weekly = client.get(
+            '/api/menus/weekly',
+            params={'startDate': NEXT_MONDAY.isoformat()},
+            headers=admin,
+        ).json()['data']
+        meal_key = {'早餐': 'breakfast', '午餐': 'lunch', '晚餐': 'dinner'}[target_meal]
+        day = next(item for item in weekly['days'] if item['date'] == target_date)
+        assert [dish['name'] for dish in day['meals'][meal_key]['dishes']] == ['导入测试菜']
+
+        # 导入非 Excel 内容应失败
+        bad = client.post(
+            '/api/menus/import',
+            params={'startDate': NEXT_MONDAY.isoformat()},
+            files={'file': ('x.xlsx', b'not-an-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')},
+            headers=admin,
+        ).json()
+        assert bad['code'] == 2001
+
+
+# ===== 就餐统计 =====
+
+def test_reservation_week_stats() -> None:
+    with _client() as client:
+        staff = _staff(client)
+        admin = _admin(client)
+
+        weekly = client.get('/api/menus/weekly', params={'startDate': NEXT_MONDAY.isoformat()}, headers=staff).json()
+        menu_id = weekly['data']['days'][2]['meals']['lunch']['menuId']
+        assert client.post('/api/reservations', json={'menuId': menu_id, 'action': 'book'}, headers=staff).json()['code'] == 0
+
+        stats = client.get('/api/reservations/stats', params={'startDate': NEXT_MONDAY.isoformat()}, headers=admin).json()
+        assert stats['code'] == 0
+        assert len(stats['data']) == 5
+        third_day = stats['data'][2]
+        assert third_day['date'] == (NEXT_MONDAY + timedelta(days=2)).isoformat()
+        assert third_day['lunch'] >= 1

@@ -1,0 +1,6 @@
+/* 多图上传组件 */
+.uploader__hint {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: var(--color-text-placeholder);
+}

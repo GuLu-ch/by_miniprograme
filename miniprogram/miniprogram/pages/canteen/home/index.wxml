@@ -1,0 +1,97 @@
+<!-- 食堂首页：次日三餐 + 快捷入口 -->
+<view class="home {{animOn ? 'anim-on' : ''}}">
+  <!-- 顶部：克制的深蓝渐变，信息集中在左侧 -->
+  <view class="hero by-animate-in">
+    <view class="hero__glow"></view>
+    <view class="hero__eyebrow">
+      <van-icon name="calendar-o" size="13px" />
+      <text>食堂 · 次日菜单</text>
+    </view>
+    <view class="hero__title-row">
+      <text class="hero__title">明日菜单</text>
+      <view class="hero__date-chip">{{dateText}}</view>
+    </view>
+    <view class="hero__meta" wx:if="{{deadlineText}}">
+      <van-icon name="clock-o" size="13px" />
+      <text class="hero__meta-text">{{deadlineText}}</text>
+      <text class="hero__flag" wx:if="{{deadlinePassed}}">已截止</text>
+    </view>
+  </view>
+
+  <!-- 三餐：独立色卡 -->
+  <view class="section-label by-animate-in by-animate-in--1">
+    <text>三餐安排</text>
+    <text class="section-label__extra" wx:if="{{!allEmpty}}">点击卡片查看周菜单</text>
+  </view>
+
+  <view class="meal-loading" wx:if="{{loading}}">
+    <van-skeleton title row="6" loading="{{true}}" />
+  </view>
+
+  <block wx:elif="{{!allEmpty}}">
+    <view
+      class="meal-card meal-card--{{item.type}} reveal"
+      style="animation-delay: {{index * 70 + 60}}ms"
+      wx:for="{{meals}}"
+      wx:key="type"
+      hover-class="meal-card--hover"
+      bind:tap="onOpenMenu"
+    >
+      <view class="meal-card__accent"></view>
+      <view class="meal-card__body">
+        <view class="meal-card__head">
+          <view class="meal-card__badge">{{item.badge}}</view>
+          <view class="meal-card__heading">
+            <text class="meal-card__name">{{item.name}}</text>
+            <text class="meal-card__time">{{item.time}}</text>
+          </view>
+          <van-button
+            size="mini"
+            round
+            type="{{item.reserved ? 'default' : 'primary'}}"
+            plain="{{item.reserved}}"
+            disabled="{{item.passed}}"
+            loading="{{bookingType === item.type}}"
+            data-type="{{item.type}}"
+            data-menu-id="{{item.menuId}}"
+            data-action="{{item.reserved ? 'cancel' : 'book'}}"
+            catch:tap="onBookMeal"
+          >
+            {{item.actionText}}
+          </van-button>
+        </view>
+
+        <view class="meal-card__dishes" wx:if="{{!item.empty}}">
+          <text class="meal-card__dish" wx:for="{{item.dishes}}" wx:for-item="dishName" wx:key="*this">{{dishName}}</text>
+        </view>
+        <view class="meal-card__empty" wx:else>暂无菜单</view>
+
+        <view class="meal-card__foot" wx:if="{{item.reserved}}">
+          <van-icon name="checked" size="13px" />
+          <text>已为你预约</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <van-empty wx:else description="明日暂无菜单" />
+
+  <!-- 快捷入口：恢复四宫格一行 -->
+  <view class="entries by-animate-in by-animate-in--2">
+    <view
+      class="entry by-pressable"
+      wx:for="{{entries}}"
+      wx:key="key"
+      bind:tap="onEntry"
+      data-url="{{item.url}}"
+      data-key="{{item.key}}"
+    >
+      <view class="entry__icon entry__icon--{{item.key}}">
+        <van-icon name="{{item.icon}}" size="22px" />
+      </view>
+      <text class="entry__text">{{item.text}}</text>
+    </view>
+  </view>
+
+  <view class="home__footer">食堂仅工作日供餐，周末请查看下周菜单</view>
+</view>

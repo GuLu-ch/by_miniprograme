@@ -1,0 +1,6 @@
+/* 反馈记录 */
+.rec-loading {
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-white);
+}

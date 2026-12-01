@@ -1,0 +1,118 @@
+/* 运动打卡 */
+.task-card {
+  padding: var(--space-lg);
+  border-radius: var(--radius-xl);
+  background: var(--gradient-success);
+  box-shadow: 0 12rpx 32rpx rgba(7, 193, 96, 0.24);
+  color: var(--color-white);
+}
+
+.task-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.task-card__title {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.task-card__date {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  opacity: 0.85;
+}
+
+.task-card__badge {
+  display: flex;
+  align-items: baseline;
+}
+
+.task-card__badge-num {
+  font-size: 48rpx;
+  font-weight: 600;
+}
+
+.task-card__badge-total {
+  font-size: 24rpx;
+  opacity: 0.85;
+}
+
+.task-card__bar {
+  margin-top: var(--space-lg);
+}
+
+.task-card__tip {
+  margin-top: var(--space-sm);
+  font-size: 22rpx;
+  opacity: 0.9;
+}
+
+/* 上传区域整行布局 */
+.upload-block {
+  padding: var(--space-md) 0;
+  border-bottom: 1rpx solid var(--color-border);
+}
+
+.upload-block__label {
+  font-size: 28rpx;
+  color: var(--color-text);
+}
+
+.upload-row {
+  margin-top: var(--space-md);
+}
+
+.submit-area {
+  margin-top: var(--space-lg);
+}
+
+.links {
+  margin-top: var(--space-lg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  font-size: 26rpx;
+  color: var(--color-primary);
+}
+
+.link text {
+  margin-right: 6rpx;
+}
+
+.link--leave {
+  color: var(--color-warning);
+}
+
+/* ===== 请假弹窗 ===== */
+.leave {
+  padding: var(--space-xl) var(--space-lg) var(--space-lg);
+}
+
+.leave__title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.leave__desc {
+  margin-top: var(--space-xs);
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+}
+
+.leave__range {
+  margin-top: var(--space-sm);
+  font-size: 24rpx;
+  color: var(--color-text-placeholder);
+}
+
+.leave__action {
+  margin-top: var(--space-lg);
+}

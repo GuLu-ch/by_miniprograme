@@ -1,0 +1,1 @@
+<van-tag wx:if="{{visible}}" type="{{type}}" plain>{{text}}</van-tag>

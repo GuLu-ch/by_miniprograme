@@ -1,0 +1,46 @@
+/* 表单行 */
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 96rpx;
+  padding: var(--space-sm) 0;
+  border-bottom: 1rpx solid var(--color-border);
+  box-sizing: border-box;
+}
+
+.form-row--last {
+  border-bottom: none;
+}
+
+.form-row__label {
+  flex-shrink: 0;
+  font-size: 28rpx;
+  color: var(--color-text);
+}
+
+.form-row__right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  margin-left: var(--space-md);
+}
+
+.form-row__value {
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+  text-align: right;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.form-row__value--highlight {
+  color: var(--color-primary);
+}
+
+.form-row__arrow {
+  margin-left: 6rpx;
+}

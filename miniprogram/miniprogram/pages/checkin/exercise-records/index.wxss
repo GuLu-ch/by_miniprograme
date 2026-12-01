@@ -1,0 +1,71 @@
+/* 运动打卡记录 */
+.rec-loading {
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-white);
+}
+
+.ex-card {
+  display: flex;
+  align-items: flex-start;
+}
+
+.ex-thumb-wrap {
+  position: relative;
+  width: 150rpx;
+  height: 150rpx;
+  flex-shrink: 0;
+}
+
+.ex-thumb {
+  width: 150rpx;
+  height: 150rpx;
+  border-radius: var(--radius-md);
+  background-color: var(--color-fill-soft);
+}
+
+.ex-thumb__more {
+  position: absolute;
+  right: 6rpx;
+  bottom: 6rpx;
+  padding: 0 10rpx;
+  border-radius: 10rpx;
+  background-color: rgba(31, 35, 41, 0.6);
+  color: var(--color-white);
+  font-size: 18rpx;
+  line-height: 1.7;
+}
+
+.ex-body {
+  flex: 1;
+  margin-left: var(--space-md);
+  min-width: 0;
+}
+
+.ex-body__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ex-body__title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.ex-body__meta {
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  color: var(--color-text-placeholder);
+}
+
+.ex-body__metrics {
+  margin-top: var(--space-sm);
+}
+
+.ex-body__reason {
+  margin-top: var(--space-sm);
+  font-size: 22rpx;
+  color: var(--color-danger);
+}

@@ -1,0 +1,106 @@
+<!-- 从业证书 -->
+<view class="by-page {{animOn ? 'anim-on' : ''}}">
+  <view class="by-card by-animate-in">
+    <view class="by-title">上传证书</view>
+
+    <view class="field-block">
+      <text class="field-block__label">证书名称<text class="required">*</text></text>
+      <view class="field-block__input">
+        <van-field
+          value="{{name}}"
+          maxlength="100"
+          placeholder="如：公共营养师"
+          border="{{false}}"
+          bind:change="onNameChange"
+        />
+      </view>
+    </view>
+
+    <view class="field-block">
+      <text class="field-block__label">发证机构</text>
+      <view class="field-block__input">
+        <van-field
+          value="{{issuer}}"
+          maxlength="100"
+          placeholder="选填"
+          border="{{false}}"
+          bind:change="onIssuerChange"
+        />
+      </view>
+    </view>
+
+    <form-row
+      label="发证日期"
+      value="{{issuedDateText || '请选择（选填）'}}"
+      arrow
+      bind:tap="openDate"
+    />
+
+    <view class="field-block">
+      <text class="field-block__label">证书图片<text class="required">*</text></text>
+      <view class="upload-row">
+        <image-uploader
+          value="{{imageUrls}}"
+          max="{{9}}"
+          hint="请上传证书照片或截图，最多 9 张"
+          bind:change="onImagesChange"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view class="submit-area by-animate-in by-animate-in--1">
+    <van-button
+      type="primary"
+      block
+      round
+      loading="{{submitting}}"
+      disabled="{{!name || imageUrls.length === 0 || uploading}}"
+      bind:tap="onSubmit"
+    >
+      提交证书
+    </van-button>
+  </view>
+
+  <!-- 我的证书 -->
+  <view class="rec-summary cert-summary">
+    <text class="rec-summary__label">我的证书</text>
+    <text class="rec-summary__value">{{list.length}} 本</text>
+  </view>
+
+  <view class="rec-loading" wx:if="{{loadingList}}">
+    <van-skeleton title row="3" loading="{{true}}" />
+  </view>
+
+  <block wx:elif="{{list.length}}">
+    <view class="rec-card cert-card reveal" style="animation-delay: {{index * 55}}ms" wx:for="{{list}}" wx:key="id">
+      <view class="cert-thumb-wrap">
+        <image class="cert-thumb" src="{{item.cover}}" mode="aspectFill" />
+        <text class="cert-thumb__more" wx:if="{{item.extraCount > 0}}">+{{item.extraCount}}</text>
+      </view>
+
+      <view class="cert-body">
+        <view class="cert-body__head">
+          <text class="cert-body__name">{{item.name}}</text>
+          <status-tag mode="review" status="{{item.status}}" />
+        </view>
+        <view class="cert-body__meta" wx:if="{{item.metaText}}">{{item.metaText}}</view>
+        <view class="cert-body__reason" wx:if="{{item.rejectReason}}">驳回原因：{{item.rejectReason}}</view>
+      </view>
+    </view>
+  </block>
+
+  <van-empty wx:else description="还没有上传证书" />
+</view>
+
+<!-- 发证日期选择 -->
+<van-popup show="{{showDate}}" position="bottom" round bind:close="closeDate">
+  <van-datetime-picker
+    type="date"
+    value="{{dateValue}}"
+    min-date="{{minDate}}"
+    max-date="{{maxDate}}"
+    bind:confirm="onDateConfirm"
+    bind:cancel="closeDate"
+  />
+</van-popup>

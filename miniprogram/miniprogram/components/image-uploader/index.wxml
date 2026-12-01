@@ -1,0 +1,11 @@
+<view class="uploader">
+  <van-uploader
+    file-list="{{fileList}}"
+    max-count="{{max}}"
+    multiple
+    disabled="{{disabled}}"
+    bind:after-read="onAfterRead"
+    bind:delete="onDelete"
+  />
+  <view class="uploader__hint" wx:if="{{hint}}">{{hint}}</view>
+</view>

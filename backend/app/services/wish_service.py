@@ -1,0 +1,77 @@
+"""
+wish_service.py —— 心愿菜单
+"""
+
+import logging
+
+from sqlalchemy.orm import Session
+
+from app.models.canteen import WishMenu
+from app.models.enums import WishStatus
+from app.models.user import User
+from app.schemas.canteen import WishOut
+
+logger = logging.getLogger(__name__)
+
+
+def create(db: Session, user: User, dish_name: str, reason: str | None) -> None:
+    """提交心愿菜单"""
+    row = WishMenu(
+        user_id=user.id,
+        dish_name=dish_name.strip(),
+        reason=(reason or '').strip() or None,
+        status=WishStatus.PENDING,
+    )
+    db.add(row)
+    db.commit()
+    logger.info('提交心愿菜单 wish_id=%s user_id=%s dish=%s', row.id, user.id, row.dish_name)
+
+
+def mine(db: Session, user: User) -> list[WishOut]:
+    """我的心愿菜单"""
+    rows = (
+        db.query(WishMenu)
+        .filter(WishMenu.user_id == user.id)
+        .order_by(WishMenu.created_at.desc())
+        .all()
+    )
+    return [
+        WishOut(
+            id=row.id,
+            dish_name=row.dish_name,
+            reason=row.reason,
+            status=row.status,
+            created_at=row.created_at,
+        )
+        for row in rows
+    ]
+
+
+def list_for_admin(db: Session, page: int, page_size: int) -> tuple[int, list[dict]]:
+    """后台心愿菜单列表（含提交人姓名，便于查看）"""
+    query = db.query(WishMenu, User.name).join(User, WishMenu.user_id == User.id).order_by(WishMenu.created_at.desc())
+    total = query.count()
+    rows = query.offset((page - 1) * page_size).limit(page_size).all()
+    items = [
+        {
+            'id': row.id,
+            'dishName': row.dish_name,
+            'reason': row.reason,
+            'status': row.status,
+            'createdAt': row.created_at.isoformat(),
+            'userName': user_name,
+        }
+        for row, user_name in rows
+    ]
+    return total, items
+
+
+def update_status(db: Session, wish_id: int, status: str) -> None:
+    """更新心愿状态（管理员查看后标记）"""
+    row = db.get(WishMenu, wish_id)
+    if row:
+        row.status = status
+        db.commit()
+        logger.info('更新心愿状态 wish_id=%s status=%s', wish_id, status)
+    else:
+        logger.warning('更新心愿状态失败：不存在 wish_id=%s', wish_id)

@@ -1,0 +1,466 @@
+/**
+ * app.wxss —— 全局样式与设计令牌
+ * 统一配色：品牌蓝 + 语义绿/紫/橙 + 中性灰阶；页面只引用变量，不写死色值。
+ */
+
+page {
+  /* ===== 品牌主色（全站统一） ===== */
+  --color-primary: #2f6fed;
+  --color-primary-dark: #1f55c8;
+  --color-primary-light: #edf3ff;
+  --color-primary-gradient-end: #5b8ef5;
+  --gradient-primary: linear-gradient(135deg, #2a62d9 0%, #5b8ef5 100%);
+
+  /* ===== 语义色 ===== */
+  --color-success: #12a05f;
+  --color-success-light: #e9f8f0;
+  --gradient-success: linear-gradient(135deg, #0d8a50 0%, #2fbe74 100%);
+  --color-warning: #e8901a;
+  --color-danger: #e5484d;
+  --color-danger-light: #fdeeee;
+
+  /* ===== 三餐配色 ===== */
+  --color-breakfast: #d98200;
+  --color-breakfast-bg: #fff8ec;
+  --color-breakfast-chip: #fbe3b8;
+  --color-breakfast-text: #a85f00;
+  --color-lunch: #0a9d55;
+  --color-lunch-bg: #eefaf3;
+  --color-lunch-chip: #d3f0de;
+  --color-lunch-text: #087a42;
+  --color-dinner: #5b5bd6;
+  --color-dinner-bg: #f2f1ff;
+  --color-dinner-chip: #e0dfff;
+  --color-dinner-text: #4a49b8;
+
+  /* 兼容旧命名 */
+  --color-breakfast-light: var(--color-breakfast-bg);
+  --color-lunch-light: var(--color-lunch-bg);
+  --color-dinner-light: var(--color-dinner-bg);
+
+  /* ===== 辅助色（评价 / 心愿） ===== */
+  --color-rating: #e8901a;
+  --color-rating-light: #fff5e6;
+  --color-wish: #6d5bd0;
+  --color-wish-light: #f2efff;
+
+  /* ===== 中性色 ===== */
+  --color-white: #ffffff;
+  --color-text: #1f2329;
+  --color-text-secondary: #646a73;
+  --color-text-placeholder: #a8abb2;
+  --color-bg: #f5f6f8;
+  --color-bg-white: #ffffff;
+  --color-border: #eef0f3;
+  --color-fill: #f2f3f5;
+  --color-fill-light: #fafbfc;
+  --color-fill-soft: #f7f8fa;
+
+  /* ===== 间距 ===== */
+  --space-xs: 8rpx;
+  --space-sm: 16rpx;
+  --space-md: 24rpx;
+  --space-lg: 32rpx;
+  --space-xl: 48rpx;
+
+  /* ===== 圆角 ===== */
+  --radius-sm: 8rpx;
+  --radius-md: 16rpx;
+  --radius-lg: 24rpx;
+  --radius-xl: 32rpx;
+
+  /* ===== 阴影 ===== */
+  --shadow-card: 0 4rpx 20rpx rgba(31, 35, 41, 0.06);
+  --shadow-float: 0 8rpx 32rpx rgba(31, 35, 41, 0.12);
+  --shadow-hero: 0 10rpx 28rpx rgba(42, 98, 217, 0.22);
+
+  /* ===== 覆盖 Vant 主题 ===== */
+  --button-primary-background-color: var(--color-primary);
+  --button-primary-border-color: var(--color-primary);
+  --cell-text-color: var(--color-text);
+  --cell-label-color: var(--color-text-secondary);
+  --tag-primary-color: var(--color-primary);
+  --tabs-bottom-bar-color: var(--color-primary);
+  --tabs-nav-background-color: var(--color-bg-white);
+  --checkbox-checked-icon-color: var(--color-primary);
+  --rate-icon-full-color: #ffb400;
+  --rate-icon-void-color: #e5e7eb;
+  --switch-on-background-color: var(--color-primary);
+  --radio-checked-icon-color: var(--color-primary);
+
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-size: 28rpx;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== 页面容器 ===== */
+
+.by-page {
+  min-height: 100vh;
+  padding: var(--space-md) var(--space-lg) calc(env(safe-area-inset-bottom) + var(--space-xl));
+  box-sizing: border-box;
+}
+
+.by-page--with-footer {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 180rpx);
+}
+
+/* ===== 卡片 ===== */
+
+.by-card {
+  background-color: var(--color-bg-white);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.by-card + .by-card {
+  margin-top: var(--space-md);
+}
+
+.by-title {
+  display: flex;
+  align-items: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.by-title::before {
+  content: '';
+  width: 8rpx;
+  height: 30rpx;
+  margin-right: var(--space-sm);
+  border-radius: 4rpx;
+  background-color: var(--color-primary);
+}
+
+.by-title__extra {
+  margin-left: auto;
+  font-size: 24rpx;
+  font-weight: 400;
+  color: var(--color-text-placeholder);
+}
+
+/* ===== 文本 ===== */
+
+.by-muted {
+  color: var(--color-text-secondary);
+  font-size: 26rpx;
+}
+
+.by-hint {
+  color: var(--color-text-placeholder);
+  font-size: 24rpx;
+}
+
+.by-ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ===== 底部固定操作栏 ===== */
+
+.by-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--space-md) var(--space-lg) calc(env(safe-area-inset-bottom) + var(--space-md));
+  background-color: var(--color-bg-white);
+  box-shadow: 0 -4rpx 20rpx rgba(31, 35, 41, 0.06);
+  z-index: 10;
+}
+
+.by-empty {
+  padding: var(--space-xl) 0;
+}
+
+/* ===== 区块标题（带左侧色条） ===== */
+
+.by-section {
+  margin: 36rpx var(--space-xs) 18rpx;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.by-section__title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.by-section__extra {
+  font-size: 22rpx;
+  color: var(--color-text-placeholder);
+}
+
+/* ===== 记录列表通用规范 ===== */
+
+.rec-page {
+  min-height: 100vh;
+  padding: var(--space-md) var(--space-lg) calc(env(safe-area-inset-bottom) + var(--space-xl));
+  box-sizing: border-box;
+}
+
+.rec-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-xs) var(--space-md);
+}
+
+.rec-summary__label {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+}
+
+.rec-summary__value {
+  font-size: 24rpx;
+  color: var(--color-text-placeholder);
+}
+
+.rec-card {
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-white);
+  box-shadow: var(--shadow-card);
+}
+
+.rec-card + .rec-card {
+  margin-top: var(--space-md);
+}
+
+.rec-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rec-card__title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.rec-card__meta {
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  color: var(--color-text-placeholder);
+}
+
+.rec-card__body {
+  margin-top: var(--space-md);
+  font-size: 27rpx;
+  line-height: 1.65;
+  color: var(--color-text-secondary);
+  word-break: break-all;
+}
+
+.rec-card__foot {
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1rpx solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rec-card__time {
+  font-size: 22rpx;
+  color: var(--color-text-placeholder);
+}
+
+.rec-date {
+  width: 100rpx;
+  flex-shrink: 0;
+  padding: 12rpx 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: var(--radius-md);
+  background-color: var(--color-fill-soft);
+}
+
+.rec-date__day {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.2;
+}
+
+.rec-date__week {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: var(--color-text-placeholder);
+}
+
+.rec-date--today {
+  background-color: var(--color-primary-light);
+}
+
+.rec-date--today .rec-date__day,
+.rec-date--today .rec-date__week {
+  color: var(--color-primary);
+}
+
+.rec-tags {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.rec-tag {
+  padding: 6rpx 18rpx;
+  margin: 0 12rpx 12rpx 0;
+  border-radius: 10rpx;
+  background-color: var(--color-fill-soft);
+  color: var(--color-text-secondary);
+  font-size: 23rpx;
+  line-height: 1.5;
+}
+
+.rec-load-tip {
+  padding: var(--space-lg) 0;
+  text-align: center;
+  font-size: 23rpx;
+  color: var(--color-text-placeholder);
+}
+
+/* ===== 通用小元件 ===== */
+
+.dish {
+  padding: 8rpx 20rpx;
+  margin: 0 12rpx 12rpx 0;
+  border-radius: 12rpx;
+  background-color: var(--color-fill-soft);
+  color: var(--color-text-secondary);
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.form-hint {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: var(--color-text-placeholder);
+}
+
+.required {
+  margin-left: 4rpx;
+  color: var(--color-danger);
+}
+
+.field-block {
+  margin-top: var(--space-md);
+}
+
+.field-block__label {
+  font-size: 28rpx;
+  color: var(--color-text);
+}
+
+.field-block__input {
+  margin-top: var(--space-sm);
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-md);
+  background-color: var(--color-fill-light);
+}
+
+/* ============================================================
+ * 动画体系
+ * ============================================================ */
+
+/* 上浮淡入（主要入场动画） */
+@keyframes by-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 缩放淡入（卡片、弹窗内容） */
+@keyframes by-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 纯淡入 */
+@keyframes by-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/*
+ * 入场动画只在根节点带 .anim-on 时生效。
+ * 页面每次 onShow 通过 restartAnim() 先关闭再打开，实现动画重播（不重建节点）。
+ */
+.reveal,
+.reveal-pop,
+.reveal-fade,
+.by-animate-in {
+  animation: none;
+}
+
+/* 用长写属性，避免 shorthand 把 .by-animate-in--N 的 animation-delay 重置为 0 */
+.anim-on .reveal,
+.anim-on .by-animate-in {
+  animation-name: by-fade-up;
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  animation-fill-mode: both;
+}
+
+.anim-on .reveal-pop {
+  animation: by-pop 0.36s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.anim-on .reveal-fade {
+  animation: by-fade 0.4s ease both;
+}
+
+.by-animate-in--1 {
+  animation-delay: 0.05s;
+}
+
+.by-animate-in--2 {
+  animation-delay: 0.1s;
+}
+
+.by-animate-in--3 {
+  animation-delay: 0.15s;
+}
+
+.by-animate-in--4 {
+  animation-delay: 0.2s;
+}
+
+.by-animate-in--5 {
+  animation-delay: 0.25s;
+}
+
+/* 可点击元素的按压反馈 */
+.by-pressable {
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.by-pressable:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}

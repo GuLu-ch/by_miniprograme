@@ -1,0 +1,170 @@
+<!-- 运动打卡 -->
+<view class="by-page exercise-page {{animOn ? 'anim-on' : ''}}">
+  <!-- 本周任务 -->
+  <view class="task-card by-animate-in" wx:if="{{currentTask}}">
+    <view class="task-card__head">
+      <view>
+        <view class="task-card__title">{{currentTask.title}}</view>
+        <view class="task-card__date">{{currentTask.startDate}} 至 {{currentTask.endDate}}</view>
+      </view>
+      <view class="task-card__badge">
+        <text class="task-card__badge-num">{{weekCount}}</text>
+        <text class="task-card__badge-total">/{{currentTask.targetValue || '—'}}</text>
+      </view>
+    </view>
+    <view class="task-card__bar">
+      <van-progress
+        percentage="{{progress}}"
+        stroke-width="8"
+        color="#ffffff"
+        track-color="rgba(255,255,255,0.35)"
+        show-pivot="{{false}}"
+      />
+    </view>
+    <view class="task-card__tip">
+      本周已完成 {{weekCount}} 次{{currentTask.targetValue ? '，目标 ' + currentTask.targetValue + ' 次' : ''}}
+    </view>
+  </view>
+
+  <!-- 打卡表单 -->
+  <view class="by-card by-animate-in by-animate-in--1">
+    <view class="by-title">运动打卡</view>
+
+    <form-row
+      wx:if="{{!noSportTypes}}"
+      label="运动项目"
+      value="{{sportColumns[sportIndex]}}"
+      arrow
+      bind:tap="openSport"
+    />
+    <form-row wx:else label="运动项目" value="暂未配置" />
+
+    <form-row label="运动日期" value="{{dateText}}" arrow bind:tap="openDate" />
+    <form-row label="开始时间" value="{{startHour}} 点" arrow bind:tap="openStart" />
+    <form-row label="结束时间" value="{{endHour}} 点" arrow bind:tap="openEnd" />
+
+    <form-row label="消耗卡路里">
+      <van-stepper value="{{calories}}" min="0" max="5000" step="10" bind:change="onCaloriesChange" />
+    </form-row>
+
+    <form-row label="运动里程" last="{{true}}">
+      <van-field
+        value="{{distance}}"
+        type="digit"
+        placeholder="选填，单位 km"
+        border="{{false}}"
+        input-align="right"
+        custom-style="width: 220rpx; padding: 0;"
+        bind:change="onDistanceChange"
+      />
+    </form-row>
+
+    <view class="upload-block">
+      <text class="upload-block__label">打卡图片<text class="required">*</text></text>
+      <view class="upload-row">
+        <image-uploader
+          value="{{imageUrls}}"
+          max="{{9}}"
+          hint="请上传运动记录截图或现场照片，最多 9 张"
+          bind:change="onImagesChange"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view class="submit-area by-animate-in by-animate-in--2">
+    <van-button
+      type="primary"
+      block
+      round
+      loading="{{submitting}}"
+      disabled="{{uploading || noSportTypes}}"
+      bind:tap="onSubmit"
+    >
+      提交打卡
+    </van-button>
+  </view>
+
+  <view class="links by-animate-in by-animate-in--3">
+    <view class="link" bind:tap="onRecords">
+      <text>查看打卡记录</text>
+      <van-icon name="arrow" size="12px" />
+    </view>
+    <view class="link link--leave" wx:if="{{isFemale}}" bind:tap="openLeave">本月请假</view>
+  </view>
+</view>
+
+<!-- 运动项目选择 -->
+<van-popup duration="280" show="{{showSport}}" position="bottom" round bind:close="closeSport">
+  <van-picker
+    columns="{{sportColumns}}"
+    value="{{sportIndex}}"
+    show-toolbar
+    bind:confirm="onSportConfirm"
+    bind:cancel="closeSport"
+  />
+</van-popup>
+
+<!-- 日期选择 -->
+<van-popup duration="280" show="{{showDate}}" position="bottom" round bind:close="closeDate">
+  <van-datetime-picker
+    type="date"
+    value="{{dateValue}}"
+    min-date="{{minDate}}"
+    max-date="{{maxDate}}"
+    bind:confirm="onDateConfirm"
+    bind:cancel="closeDate"
+  />
+</van-popup>
+
+<!-- 开始时间选择 -->
+<van-popup duration="280" show="{{showStart}}" position="bottom" round bind:close="closeStart">
+  <van-picker
+    columns="{{startColumns}}"
+    value="{{startHour}}"
+    show-toolbar
+    bind:confirm="onStartConfirm"
+    bind:cancel="closeStart"
+  />
+</van-popup>
+
+<!-- 结束时间选择 -->
+<van-popup duration="280" show="{{showEnd}}" position="bottom" round bind:close="closeEnd">
+  <van-picker
+    columns="{{endColumns}}"
+    value="{{endHour - startHour - 1}}"
+    show-toolbar
+    bind:confirm="onEndConfirm"
+    bind:cancel="closeEnd"
+  />
+</van-popup>
+
+<!-- 请假 -->
+<van-popup duration="280" show="{{showLeave}}" position="bottom" round bind:close="closeLeave">
+  <view class="leave">
+    <view class="leave__title">本月请假</view>
+    <view class="leave__desc">女性员工每月可申请一周运动请假</view>
+
+    <form-row label="开始日期" value="{{leaveStartText}}" arrow bind:tap="openLeaveDate" last="{{true}}" />
+
+    <view class="leave__range">请假区间：{{leaveStartText}} 至 {{leaveEndText}}（共 7 天）</view>
+
+    <view class="leave__action">
+      <van-button type="primary" block round loading="{{leaveSubmitting}}" bind:tap="onSubmitLeave">
+        提交请假
+      </van-button>
+    </view>
+  </view>
+</van-popup>
+
+<!-- 请假日期选择 -->
+<van-popup duration="280" show="{{showLeaveDate}}" position="bottom" round bind:close="closeLeaveDate">
+  <van-datetime-picker
+    type="date"
+    value="{{leaveDateValue}}"
+    min-date="{{minDate}}"
+    max-date="{{maxDate}}"
+    bind:confirm="onLeaveDateConfirm"
+    bind:cancel="closeLeaveDate"
+  />
+</van-popup>

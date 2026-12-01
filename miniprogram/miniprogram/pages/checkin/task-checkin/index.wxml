@@ -1,0 +1,45 @@
+<!-- 季度任务打卡 -->
+<view class="by-page {{animOn ? 'anim-on' : ''}}">
+  <view class="by-card by-animate-in">
+    <view class="task-type">{{typeLabel}}</view>
+    <view class="task-title">{{title}}</view>
+    <view class="task-desc" wx:if="{{desc}}">{{desc}}</view>
+  </view>
+
+  <view class="by-card by-animate-in by-animate-in--1">
+    <view class="by-title">上传凭证</view>
+    <view class="upload-row">
+      <image-uploader
+        value="{{imageUrls}}"
+        max="{{9}}"
+        hint="请上传打卡照片，最多 9 张，审核通过后计入完成"
+        bind:change="onImagesChange"
+      />
+    </view>
+
+    <view class="remark">
+      <van-field
+        value="{{remark}}"
+        type="textarea"
+        maxlength="200"
+        autosize="{{textareaAutosize}}"
+        placeholder="补充说明（选填）"
+        border="{{false}}"
+        bind:change="onRemarkChange"
+      />
+    </view>
+  </view>
+
+  <view class="submit-area by-animate-in by-animate-in--2">
+    <van-button
+      type="primary"
+      block
+      round
+      loading="{{submitting}}"
+      disabled="{{imageUrls.length === 0 || uploading}}"
+      bind:tap="onSubmit"
+    >
+      提交打卡
+    </van-button>
+  </view>
+</view>

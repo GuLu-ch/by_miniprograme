@@ -1,0 +1,92 @@
+<!-- 我的（个人主页） -->
+<view class="profile {{animOn ? 'anim-on' : ''}}">
+  <!-- 个人信息卡 -->
+  <view class="hero by-animate-in">
+    <view class="hero__glow"></view>
+    <view class="hero__eyebrow">
+      <van-icon name="user-o" size="13px" />
+      <text>个人中心</text>
+    </view>
+
+    <view class="hero__main">
+      <view class="avatar-wrap">
+        <image wx:if="{{avatarUrl}}" class="avatar" src="{{avatarUrl}}" mode="aspectFill" />
+        <view wx:else class="avatar avatar--empty">
+          <text class="avatar__letter">{{name ? name[0] : ''}}</text>
+        </view>
+
+        <button class="avatar-hit" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar"></button>
+
+        <view class="avatar-badge" wx:if="{{!avatarUploading}}">
+          <van-icon name="photograph" size="10px" color="#ffffff" />
+        </view>
+        <view class="avatar-loading" wx:else>
+          <van-loading size="16px" color="#ffffff" />
+        </view>
+      </view>
+
+      <view class="hero__info">
+        <view class="hero__name-row">
+          <text class="hero__name">{{name}}</text>
+          <view class="hero__role">{{roleLabel}}</view>
+        </view>
+        <view class="hero__meta">
+          <van-icon name="cluster-o" size="12px" />
+          <text class="hero__meta-text">{{departmentText}}</text>
+        </view>
+        <view class="hero__meta">
+          <van-icon name="phone-o" size="12px" />
+          <text class="hero__meta-text">{{phone}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 口味偏好 -->
+  <view class="taste-card by-pressable by-animate-in by-animate-in--1" bind:tap="onTaste">
+    <view class="taste-card__left">
+      <view class="taste-card__stat">
+        <text class="taste-card__num">{{tasteCount}}</text>
+        <text class="taste-card__label">口味偏好</text>
+      </view>
+      <view class="taste-card__divider"></view>
+      <view class="taste-card__stat">
+        <text class="taste-card__num taste-card__num--taboo">{{tabooCount}}</text>
+        <text class="taste-card__label">忌口</text>
+      </view>
+    </view>
+    <view class="taste-card__right">
+      <view class="taste-card__text" wx:if="{{tasteText}}">{{tasteText}}</view>
+      <view class="taste-card__text taste-card__text--empty" wx:else>去设置，帮助食堂了解你</view>
+      <van-icon name="arrow" size="13px" color="#c8c9cc" />
+    </view>
+  </view>
+
+  <!-- 我的记录 -->
+  <view class="section-label by-animate-in by-animate-in--2">
+    <text>我的记录</text>
+    <text class="section-label__extra">共 {{entries.length}} 项</text>
+  </view>
+
+  <view class="grid by-animate-in by-animate-in--2">
+    <view
+      class="grid-item reveal"
+      style="animation-delay: {{index * 40 + 60}}ms"
+      wx:for="{{entries}}"
+      wx:key="key"
+      bind:tap="onEntry"
+      data-url="{{item.url}}"
+      hover-class="grid-item--hover"
+    >
+      <view class="grid-item__icon grid-item__icon--{{item.key}}">
+        <van-icon name="{{item.icon}}" size="22px" />
+      </view>
+      <text class="grid-item__title">{{item.title}}</text>
+    </view>
+  </view>
+
+  <!-- 退出登录 -->
+  <view class="logout-area by-animate-in by-animate-in--3">
+    <van-button block round plain type="danger" bind:tap="onLogout">退出登录</van-button>
+  </view>
+</view>

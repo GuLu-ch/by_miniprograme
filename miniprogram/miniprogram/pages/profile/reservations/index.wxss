@@ -1,0 +1,39 @@
+/* 就餐记录 */
+.rec-loading {
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-white);
+}
+
+.res-row {
+  display: flex;
+  align-items: flex-start;
+}
+
+.res-main {
+  flex: 1;
+  margin-left: var(--space-md);
+  min-width: 0;
+}
+
+.res-main__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.res-main__meal {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.res-main__tags {
+  margin-top: var(--space-md);
+}
+
+.res-main__empty {
+  margin-top: var(--space-md);
+  font-size: 24rpx;
+  color: var(--color-text-placeholder);
+}

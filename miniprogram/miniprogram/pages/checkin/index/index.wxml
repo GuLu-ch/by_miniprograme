@@ -1,0 +1,68 @@
+<!-- 打卡首页（重做版） -->
+<view class="checkin {{animOn ? 'anim-on' : ''}}">
+  <view class="hero by-animate-in">
+    <view class="hero__glow"></view>
+    <view class="hero__eyebrow">
+      <van-icon name="fire-o" size="13px" />
+      <text>员工打卡</text>
+    </view>
+    <view class="hero__title">坚持每一天</view>
+    <view class="hero__sub">运动 · 任务 · 证书，记录每一步</view>
+
+    <view class="hero__stats">
+      <view class="stat">
+        <text class="stat__num">{{weekCount}}</text>
+        <text class="stat__label">本周打卡</text>
+      </view>
+      <view class="stat__divider"></view>
+      <view class="stat">
+        <text class="stat__num">{{taskCount}}</text>
+        <text class="stat__label">本月任务</text>
+      </view>
+      <view class="stat__divider"></view>
+      <view class="stat">
+        <text class="stat__num">{{certCount}}</text>
+        <text class="stat__label">我的证书</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-label by-animate-in by-animate-in--1">
+    <text>打卡入口</text>
+    <text class="section-label__extra">上传照片后由管理员审核</text>
+  </view>
+
+  <view class="entry-list">
+    <view
+      class="entry-card reveal"
+      style="animation-delay: {{index * 70 + 60}}ms"
+      wx:for="{{entries}}"
+      wx:key="key"
+      bind:tap="onEntry"
+      data-url="{{item.url}}"
+      hover-class="entry-card--hover"
+    >
+      <view class="entry-card__icon entry-card__icon--{{item.key}}">
+        <van-icon name="{{item.icon}}" size="24px" />
+      </view>
+
+      <view class="entry-card__body">
+        <view class="entry-card__head">
+          <text class="entry-card__title">{{item.title}}</text>
+          <text class="entry-card__value" wx:if="{{item.progressText}}">{{item.progressText}}</text>
+        </view>
+        <view class="entry-card__desc">{{item.desc}}</view>
+        <view class="entry-card__bar" wx:if="{{item.progress !== undefined}}">
+          <view class="entry-card__bar-fill" style="width: {{item.progress}}%"></view>
+        </view>
+      </view>
+
+      <van-icon name="arrow" size="14px" color="#c8c9cc" />
+    </view>
+  </view>
+
+  <view class="checkin__tip by-animate-in by-animate-in--3">
+    <van-icon name="info-o" size="13px" />
+    <text>每周运动打卡、季度任务均可按部门发布</text>
+  </view>
+</view>

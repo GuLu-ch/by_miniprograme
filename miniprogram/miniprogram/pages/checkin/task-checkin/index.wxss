@@ -1,0 +1,38 @@
+/* 任务打卡 */
+.task-type {
+  display: inline-block;
+  padding: 4rpx 16rpx;
+  border-radius: 20rpx;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 22rpx;
+}
+
+.task-title {
+  margin-top: var(--space-sm);
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.task-desc {
+  margin-top: var(--space-xs);
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.upload-row {
+  margin-top: var(--space-md);
+}
+
+.remark {
+  margin-top: var(--space-md);
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-md);
+  background-color: var(--color-fill-light);
+}
+
+.submit-area {
+  margin-top: var(--space-lg);
+}

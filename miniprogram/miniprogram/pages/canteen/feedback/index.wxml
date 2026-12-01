@@ -1,0 +1,46 @@
+<!-- 食堂意见反馈 -->
+<view class="by-page {{animOn ? 'anim-on' : ''}}">
+  <view class="by-card by-animate-in">
+    <view class="by-title">意见反馈</view>
+    <view class="intro">你的建议会直接反馈给食堂，帮助我们做得更好</view>
+
+    <view class="field-block">
+      <text class="field-block__label">反馈内容<text class="required">*</text></text>
+      <view class="field-block__input">
+        <van-field
+          value="{{content}}"
+          type="textarea"
+          placeholder="请输入你的建议或意见（500 字以内）"
+          maxlength="500"
+          show-word-limit
+          autosize="{{textareaAutosize}}"
+          border="{{false}}"
+          bind:change="onInput"
+        />
+      </view>
+    </view>
+
+    <view class="anon-tip">
+      <van-icon name="shield-o" size="14px" color="#969799" />
+      <text class="anon-tip__text">反馈为匿名提交，不会展示你的个人信息</text>
+    </view>
+  </view>
+
+  <view class="submit-area by-animate-in by-animate-in--2">
+    <van-button
+      type="primary"
+      block
+      round
+      loading="{{submitting}}"
+      disabled="{{!canSubmit}}"
+      bind:tap="onSubmit"
+    >
+      提交反馈
+    </van-button>
+  </view>
+
+  <view class="link-row by-animate-in by-animate-in--3" bind:tap="onRecords">
+    <text>查看我的反馈记录</text>
+    <van-icon name="arrow" size="12px" />
+  </view>
+</view>

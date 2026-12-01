@@ -1,0 +1,80 @@
+/* 从业证书 */
+.upload-row {
+  margin-top: var(--space-sm);
+}
+
+.submit-area {
+  margin-top: var(--space-lg);
+}
+
+/* ===== 我的证书列表 ===== */
+.cert-summary {
+  margin-top: var(--space-xl);
+}
+
+.rec-loading {
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-white);
+}
+
+.cert-card {
+  display: flex;
+  align-items: flex-start;
+}
+
+.cert-thumb-wrap {
+  position: relative;
+  width: 150rpx;
+  height: 150rpx;
+  flex-shrink: 0;
+}
+
+.cert-thumb {
+  width: 150rpx;
+  height: 150rpx;
+  border-radius: var(--radius-md);
+  background-color: var(--color-fill-soft);
+}
+
+.cert-thumb__more {
+  position: absolute;
+  right: 6rpx;
+  bottom: 6rpx;
+  padding: 0 10rpx;
+  border-radius: 10rpx;
+  background-color: rgba(31, 35, 41, 0.6);
+  color: var(--color-white);
+  font-size: 18rpx;
+  line-height: 1.7;
+}
+
+.cert-body {
+  flex: 1;
+  margin-left: var(--space-md);
+  min-width: 0;
+}
+
+.cert-body__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cert-body__name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.cert-body__meta {
+  margin-top: 6rpx;
+  font-size: 23rpx;
+  color: var(--color-text-placeholder);
+}
+
+.cert-body__reason {
+  margin-top: var(--space-sm);
+  font-size: 22rpx;
+  color: var(--color-danger);
+}

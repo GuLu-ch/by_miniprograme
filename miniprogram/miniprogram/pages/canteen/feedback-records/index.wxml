@@ -1,0 +1,23 @@
+<!-- 我的反馈记录 -->
+<view class="rec-page {{animOn ? 'anim-on' : ''}}">
+  <view class="rec-summary">
+    <text class="rec-summary__label">意见反馈</text>
+    <text class="rec-summary__value">共 {{list.length}} 条</text>
+  </view>
+
+  <view class="rec-loading" wx:if="{{loading}}">
+    <van-skeleton title row="3" loading="{{true}}" />
+  </view>
+
+  <block wx:elif="{{list.length}}">
+    <view class="rec-card reveal" style="animation-delay: {{index * 50}}ms" wx:for="{{list}}" wx:key="id">
+      <view class="rec-card__body">{{item.content}}</view>
+      <view class="rec-card__foot">
+        <text class="rec-card__time">{{item.timeText}}</text>
+        <status-tag mode="feedback" status="{{item.status}}" />
+      </view>
+    </view>
+  </block>
+
+  <van-empty wx:else description="还没有提交过反馈" />
+</view>

@@ -1,0 +1,216 @@
+/* 打卡首页（重做版） */
+.checkin {
+  min-height: 100vh;
+  padding: var(--space-md) var(--space-lg) calc(env(safe-area-inset-bottom) + var(--space-xl));
+  box-sizing: border-box;
+}
+
+/* ===== 顶部 ===== */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 40rpx var(--space-lg) 44rpx;
+  border-radius: 28rpx;
+  background: var(--gradient-success);
+  box-shadow: 0 10rpx 28rpx rgba(14, 145, 84, 0.22);
+  color: var(--color-white);
+}
+
+.hero__glow {
+  position: absolute;
+  width: 300rpx;
+  height: 300rpx;
+  right: -120rpx;
+  top: -170rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+.hero__eyebrow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-size: 22rpx;
+  opacity: 0.88;
+}
+
+.hero__eyebrow text {
+  margin-left: 8rpx;
+}
+
+.hero__title {
+  position: relative;
+  margin-top: var(--space-sm);
+  font-size: 46rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+
+.hero__sub {
+  position: relative;
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  opacity: 0.88;
+}
+
+/* 半透明统计面板，浮在渐变卡内 */
+.hero__stats {
+  position: relative;
+  margin-top: 36rpx;
+  padding: 22rpx 0;
+  display: flex;
+  align-items: center;
+  border-radius: 18rpx;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat__num {
+  font-size: 42rpx;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.stat__label {
+  margin-top: 6rpx;
+  font-size: 21rpx;
+  opacity: 0.9;
+}
+
+.stat__divider {
+  width: 1rpx;
+  height: 46rpx;
+  background-color: rgba(255, 255, 255, 0.28);
+}
+
+/* ===== 区块标题 ===== */
+.section-label {
+  margin: 36rpx var(--space-xs) 18rpx;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.section-label text:first-child {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.section-label__extra {
+  font-size: 22rpx;
+  color: var(--color-text-placeholder);
+}
+
+/* ===== 入口列表 ===== */
+.entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.entry-card {
+  display: flex;
+  align-items: center;
+  padding: 26rpx var(--space-lg);
+  border-radius: 22rpx;
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.entry-card--hover {
+  transform: translateY(-2rpx);
+  box-shadow: 0 12rpx 28rpx rgba(31, 35, 41, 0.1);
+}
+
+.entry-card__icon {
+  width: 76rpx;
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22rpx;
+  background-color: var(--color-lunch-light);
+  color: var(--color-lunch);
+  flex-shrink: 0;
+}
+
+.entry-card__icon--quarterly {
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.entry-card__icon--certificate {
+  background-color: var(--color-rating-light);
+  color: var(--color-rating);
+}
+
+.entry-card__body {
+  flex: 1;
+  margin: 0 var(--space-md);
+  min-width: 0;
+}
+
+.entry-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.entry-card__title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.entry-card__value {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--color-lunch);
+}
+
+.entry-card__desc {
+  margin-top: 4rpx;
+  font-size: 23rpx;
+  color: var(--color-text-secondary);
+}
+
+.entry-card__bar {
+  margin-top: 12rpx;
+  height: 8rpx;
+  border-radius: 6rpx;
+  background-color: var(--color-fill);
+  overflow: hidden;
+}
+
+.entry-card__bar-fill {
+  height: 100%;
+  border-radius: 6rpx;
+  background: var(--gradient-success);
+  transition: width 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.checkin__tip {
+  margin-top: var(--space-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  color: var(--color-text-placeholder);
+}
+
+.checkin__tip text {
+  margin-left: 6rpx;
+}
+
+.reveal {
+  animation: by-fade-up 0.42s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}

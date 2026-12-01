@@ -1,0 +1,38 @@
+<!-- 我的就餐记录 -->
+<view class="rec-page {{animOn ? 'anim-on' : ''}}">
+  <view class="rec-summary">
+    <text class="rec-summary__label">就餐预约</text>
+    <text class="rec-summary__value">共 {{total}} 条</text>
+  </view>
+
+  <view class="rec-loading" wx:if="{{loading}}">
+    <van-skeleton title row="3" loading="{{true}}" />
+  </view>
+
+  <block wx:elif="{{list.length}}">
+    <view class="rec-card reveal" style="animation-delay: {{index * 45}}ms" wx:for="{{list}}" wx:key="id">
+      <view class="res-row">
+        <view class="rec-date {{item.isToday ? 'rec-date--today' : ''}}">
+          <text class="rec-date__day">{{item.dayText}}</text>
+          <text class="rec-date__week">{{item.weekText}}</text>
+        </view>
+
+        <view class="res-main">
+          <view class="res-main__head">
+            <text class="res-main__meal">{{item.mealText}}</text>
+            <status-tag mode="reservation" status="{{item.status}}" />
+          </view>
+
+          <view class="rec-tags res-main__tags" wx:if="{{item.dishes.length}}">
+            <text class="rec-tag" wx:for="{{item.dishes}}" wx:for-item="dishName" wx:key="*this">{{dishName}}</text>
+          </view>
+          <view class="res-main__empty" wx:else>该餐次菜单已清空</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="rec-load-tip">{{finished ? '没有更多了' : '上拉加载更多'}}</view>
+  </block>
+
+  <van-empty wx:else description="还没有预约记录" />
+</view>

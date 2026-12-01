@@ -1,0 +1,223 @@
+<!-- 菜品评价与每周投票 -->
+<view class="rating-page {{animOn ? 'anim-on' : ''}}">
+  <van-tabs active="{{tab}}" bind:change="onTabChange" line-width="40rpx" animated>
+    <!-- ===== Tab1 餐次评价 ===== -->
+    <van-tab title="餐次评价">
+      <view class="tab-body">
+        <view class="tab-loading" wx:if="{{loadingRate}}">
+          <van-skeleton title row="5" loading="{{true}}" />
+        </view>
+
+        <block wx:elif="{{days.length}}">
+          <view class="day-card reveal" style="animation-delay: {{di * 50}}ms" wx:for="{{days}}" wx:for-item="day" wx:for-index="di" wx:key="date">
+            <!-- 日期 -->
+            <view class="day-card__head">
+              <text class="day-card__date">{{day.dateText}}</text>
+              <van-tag wx:if="{{day.isToday}}" type="primary" plain>今天</van-tag>
+            </view>
+
+            <!-- 餐次切换 -->
+            <view class="segments">
+              <view
+                class="segment {{day.activeIndex === mi ? 'segment--active' : ''}} {{(!meal.hasMenu || !meal.finished) ? 'segment--disabled' : ''}}"
+                wx:for="{{day.meals}}"
+                wx:for-item="meal"
+                wx:for-index="mi"
+                wx:key="type"
+                bind:tap="onSelectMeal"
+                data-day="{{di}}"
+                data-meal="{{mi}}"
+              >
+                <text>{{meal.name}}</text>
+                <text class="segment__dot" wx:if="{{meal.rated}}"></text>
+              </view>
+            </view>
+
+            <!-- 餐次内容 -->
+            <view class="day-card__body">
+              <view class="body-empty" wx:if="{{!day.meals[day.activeIndex].hasMenu}}">当日暂无该餐菜单</view>
+
+              <block wx:else>
+                <view class="body-dishes">
+                  <text
+                    class="dish {{!day.meals[day.activeIndex].finished ? 'dish--muted' : ''}}"
+                    wx:for="{{day.meals[day.activeIndex].dishes}}"
+                    wx:for-item="dishName"
+                    wx:key="*this"
+                  >{{dishName}}</text>
+                </view>
+
+                <!-- 未结束：置灰不可评价 -->
+                <view class="body-locked" wx:if="{{!day.meals[day.activeIndex].finished}}">
+                  <van-icon name="clock-o" size="14px" />
+                  <text>该餐次尚未结束，就餐后可评价</text>
+                </view>
+
+                <!-- 已评价 -->
+                <view class="body-rated" wx:elif="{{day.meals[day.activeIndex].rated}}">
+                  <view class="body-rated__row">
+                    <van-rate
+                      value="{{day.meals[day.activeIndex].rating}}"
+                      readonly
+                      allow-half
+                      size="20px"
+                      gutter="6px"
+                    />
+                    <van-tag type="success" plain>已评价</van-tag>
+                  </view>
+                  <view class="body-rated__reason" wx:if="{{day.meals[day.activeIndex].reason}}">
+                    {{day.meals[day.activeIndex].reason}}
+                  </view>
+                </view>
+
+                <!-- 待评价 -->
+                <block wx:else>
+                  <view class="body-rate">
+                    <van-rate
+                      value="{{day.meals[day.activeIndex].rating}}"
+                      allow-half
+                      size="26px"
+                      gutter="12px"
+                      bind:change="onRate"
+                      data-day="{{di}}"
+                      data-meal="{{day.activeIndex}}"
+                    />
+                    <text class="body-rate__score">
+                      {{day.meals[day.activeIndex].rating ? day.meals[day.activeIndex].rating + ' 星' : '点击评分'}}
+                    </text>
+                  </view>
+
+                  <view
+                    class="body-reason"
+                    wx:if="{{day.meals[day.activeIndex].rating > 0 && day.meals[day.activeIndex].rating <= 2}}"
+                  >
+                    <van-field
+                      value="{{day.meals[day.activeIndex].reason}}"
+                      type="textarea"
+                      maxlength="200"
+                      autosize
+                      placeholder="评分低于 3 星，请说明原因（口味 / 搭配 / 分量等）"
+                      border="{{false}}"
+                      bind:change="onReason"
+                      data-day="{{di}}"
+                      data-meal="{{day.activeIndex}}"
+                    />
+                  </view>
+
+                  <view class="body-submit">
+                    <van-button
+                      size="small"
+                      round
+                      type="primary"
+                      disabled="{{!day.meals[day.activeIndex].rating}}"
+                      loading="{{submittingKey === day.date + '-' + day.activeIndex}}"
+                      data-day="{{di}}"
+                      data-meal="{{day.activeIndex}}"
+                      bind:tap="onSubmit"
+                    >
+                      提交评价
+                    </van-button>
+                  </view>
+                </block>
+              </block>
+            </view>
+          </view>
+        </block>
+
+        <van-empty wx:else description="最近 7 天暂无可评价的餐次" />
+      </view>
+    </van-tab>
+
+    <!-- ===== Tab2 按天投票 ===== -->
+    <van-tab title="本周投票">
+      <view class="tab-body">
+        <view class="vote-head">
+          <text class="vote-head__title">本周菜品投票</text>
+          <text class="vote-head__sub">每天可多选，可随时修改</text>
+        </view>
+
+        <view class="tab-loading" wx:if="{{loadingVote}}">
+          <van-skeleton title row="6" loading="{{true}}" />
+        </view>
+
+        <block wx:elif="{{voteDays.length}}">
+          <view
+            class="vote-day by-animate-in"
+            wx:for="{{voteDays}}"
+            wx:for-item="day"
+            wx:for-index="dindex"
+            wx:key="date"
+          >
+            <view class="vote-day__head">
+              <view class="vote-day__left">
+                <text class="vote-day__date">{{day.dateText}}</text>
+                <van-tag wx:if="{{day.isToday}}" type="primary" plain>今天</van-tag>
+              </view>
+              <text class="vote-day__count">
+                {{day.dirty ? '已选 ' + day.selectedCount + ' 道' : '已投 ' + day.savedCount + ' 道'}}
+              </text>
+            </view>
+
+            <view
+              class="vote-meal"
+              wx:for="{{day.meals}}"
+              wx:for-item="meal"
+              wx:for-index="mi"
+              wx:key="type"
+            >
+              <view class="vote-meal__head">
+                <view class="vote-meal__left">
+                  <view class="vote-meal__dot vote-meal__dot--{{meal.type}}"></view>
+                  <text class="vote-meal__name">{{meal.name}}</text>
+                </view>
+                <text class="vote-meal__status {{meal.finished ? 'vote-meal__status--ok' : ''}}">
+                  {{meal.finished ? '可投票' : '未就餐'}}
+                </text>
+              </view>
+
+              <view class="vote-day__dishes">
+                <view
+                  class="vote-chip {{dish.checked ? 'vote-chip--checked' : ''}} {{!dish.votable ? 'vote-chip--locked' : ''}}"
+                  wx:for="{{meal.dishes}}"
+                  wx:for-item="dish"
+                  wx:for-index="di"
+                  wx:key="id"
+                  bind:tap="onToggleDish"
+                  data-day="{{dindex}}"
+                  data-meal="{{mi}}"
+                  data-dish="{{di}}"
+                >
+                  <van-icon wx:if="{{dish.checked}}" name="success" size="12px" />
+                  <text class="vote-chip__name">{{dish.name}}</text>
+                </view>
+              </view>
+            </view>
+
+            <view class="vote-day__empty" wx:if="{{!day.hasAny}}">当日暂无菜单</view>
+
+            <view class="vote-day__foot" wx:if="{{day.hasVotable}}">
+              <van-button
+                size="small"
+                round
+                type="primary"
+                plain="{{!day.dirty}}"
+                loading="{{day.submitting}}"
+                disabled="{{!day.dirty}}"
+                data-day="{{dindex}}"
+                bind:tap="onSaveDay"
+              >
+                {{day.dirty ? '保存该日投票' : (day.savedCount ? '已保存' : '未投票')}}
+              </van-button>
+            </view>
+            <view class="vote-day__hint" wx:elif="{{day.hasAny}}">
+              <van-icon name="clock-o" size="13px" />
+              <text>当日餐次还未结束，暂不可投票</text>
+            </view>
+          </view>
+        </block>
+
+        <van-empty wx:else description="本周暂无菜单" />
+      </view>
+    </van-tab>
+  </van-tabs>
+</view>

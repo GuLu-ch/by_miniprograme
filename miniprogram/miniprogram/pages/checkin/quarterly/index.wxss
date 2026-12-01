@@ -1,0 +1,57 @@
+/* 季度任务 */
+.rec-loading {
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-white);
+}
+
+.q-type {
+  display: inline-flex;
+  align-items: center;
+  padding: 4rpx 16rpx;
+  border-radius: 20rpx;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.q-type--location {
+  background-color: var(--color-lunch-light);
+  color: var(--color-lunch);
+}
+
+.q-type--sport {
+  background-color: var(--color-breakfast-light);
+  color: var(--color-breakfast);
+}
+
+.q-type--art {
+  background-color: var(--color-wish-light);
+  color: var(--color-wish);
+}
+
+.q-type__text {
+  margin-left: 6rpx;
+  font-size: 21rpx;
+}
+
+.q-title {
+  margin-top: var(--space-md);
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.q-meta {
+  margin-top: var(--space-md);
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.q-meta__item {
+  padding: 6rpx 18rpx;
+  margin: 0 12rpx 0 0;
+  border-radius: 10rpx;
+  background-color: var(--color-fill-soft);
+  font-size: 22rpx;
+  color: var(--color-text-secondary);
+}

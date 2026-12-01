@@ -1,0 +1,299 @@
+/* 食堂首页（重做版） */
+.home {
+  min-height: 100vh;
+  padding: var(--space-md) var(--space-lg) calc(env(safe-area-inset-bottom) + var(--space-xl));
+  box-sizing: border-box;
+}
+
+/* ===== 顶部 ===== */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 40rpx var(--space-lg) 44rpx;
+  border-radius: 28rpx;
+  background: var(--gradient-primary);
+  box-shadow: 0 10rpx 28rpx rgba(27, 95, 184, 0.22);
+  color: var(--color-white);
+}
+
+.hero__glow {
+  position: absolute;
+  width: 300rpx;
+  height: 300rpx;
+  right: -120rpx;
+  top: -170rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+.hero__eyebrow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-size: 22rpx;
+  opacity: 0.85;
+}
+
+.hero__eyebrow text {
+  margin-left: 8rpx;
+}
+
+.hero__title-row {
+  position: relative;
+  margin-top: var(--space-sm);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.hero__title {
+  font-size: 46rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+
+.hero__date-chip {
+  padding: 8rpx 20rpx;
+  border-radius: 24rpx;
+  background-color: rgba(255, 255, 255, 0.2);
+  font-size: 24rpx;
+}
+
+.hero__meta {
+  position: relative;
+  margin-top: var(--space-md);
+  display: flex;
+  align-items: center;
+  font-size: 23rpx;
+  opacity: 0.92;
+}
+
+.hero__meta-text {
+  margin-left: 8rpx;
+}
+
+.hero__flag {
+  margin-left: 14rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 8rpx;
+  background-color: rgba(255, 255, 255, 0.24);
+  font-size: 20rpx;
+}
+
+/* ===== 区块标题 ===== */
+.section-label {
+  margin: 36rpx var(--space-xs) 18rpx;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.section-label text:first-child {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.section-label__extra {
+  font-size: 22rpx;
+  color: var(--color-text-placeholder);
+}
+
+/* ===== 三餐色卡 ===== */
+.meal-loading {
+  padding: var(--space-lg);
+  border-radius: 24rpx;
+  background-color: var(--color-white);
+}
+
+.meal-card {
+  position: relative;
+  margin-bottom: 20rpx;
+  overflow: hidden;
+  border-radius: 22rpx;
+  background-color: var(--color-breakfast-bg);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.meal-card--hover {
+  transform: translateY(-2rpx);
+  box-shadow: 0 10rpx 24rpx rgba(31, 35, 41, 0.1);
+}
+
+.meal-card--lunch {
+  background-color: var(--color-lunch-bg);
+}
+
+.meal-card--dinner {
+  background-color: var(--color-dinner-bg);
+}
+
+.meal-card__accent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8rpx;
+  background-color: var(--color-breakfast);
+}
+
+.meal-card--lunch .meal-card__accent {
+  background-color: var(--color-lunch);
+}
+
+.meal-card--dinner .meal-card__accent {
+  background-color: var(--color-dinner);
+}
+
+.meal-card__body {
+  padding: 26rpx var(--space-lg) 26rpx 32rpx;
+}
+
+.meal-card__head {
+  display: flex;
+  align-items: center;
+}
+
+.meal-card__badge {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18rpx;
+  background-color: var(--color-breakfast-chip);
+  color: var(--color-breakfast-text);
+  font-size: 28rpx;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.meal-card--lunch .meal-card__badge {
+  background-color: var(--color-lunch-chip);
+  color: var(--color-lunch-text);
+}
+
+.meal-card--dinner .meal-card__badge {
+  background-color: var(--color-dinner-chip);
+  color: var(--color-dinner-text);
+}
+
+.meal-card__heading {
+  flex: 1;
+  margin-left: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.meal-card__name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.meal-card__time {
+  margin-top: 2rpx;
+  font-size: 21rpx;
+  color: var(--color-text-placeholder);
+}
+
+.meal-card__dishes {
+  margin-top: var(--space-md);
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.meal-card__dish {
+  padding: 8rpx 18rpx;
+  margin: 0 10rpx 10rpx 0;
+  border-radius: 10rpx;
+  background-color: rgba(255, 255, 255, 0.72);
+  color: var(--color-text-secondary);
+  font-size: 24rpx;
+}
+
+.meal-card__empty {
+  margin-top: var(--space-md);
+  font-size: 25rpx;
+  color: var(--color-text-placeholder);
+}
+
+.meal-card__foot {
+  margin-top: var(--space-sm);
+  display: flex;
+  align-items: center;
+  font-size: 22rpx;
+  color: var(--color-success);
+}
+
+.meal-card__foot text {
+  margin-left: 6rpx;
+}
+
+/* ===== 快捷入口：四图标一行 ===== */
+.entries {
+  margin-top: var(--space-md);
+  padding: var(--space-lg) var(--space-xs);
+  display: flex;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-bg-white);
+  box-shadow: var(--shadow-card);
+}
+
+.entry {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.entry__icon {
+  width: 88rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 26rpx;
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+  transition: transform 0.18s ease;
+}
+
+.entry:active .entry__icon {
+  transform: scale(0.9);
+}
+
+.entry__icon--rating {
+  background-color: var(--color-rating-light);
+  color: var(--color-rating);
+}
+
+.entry__icon--feedback {
+  background-color: var(--color-lunch-light);
+  color: var(--color-lunch);
+}
+
+.entry__icon--wish {
+  background-color: var(--color-wish-light);
+  color: var(--color-wish);
+}
+
+.entry__text {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+}
+
+.home__footer {
+  margin-top: var(--space-lg);
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--color-text-placeholder);
+}
+
+/* 逐项淡入 */
+.reveal {
+  animation: by-fade-up 0.42s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}

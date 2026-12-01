@@ -1,0 +1,115 @@
+<!-- 查看菜单与就餐预约 -->
+<view class="menu-page menu-page--with-footer {{animOn ? 'anim-on' : ''}}">
+  <!-- 周切换 -->
+  <view class="week-bar by-animate-in">
+    <view class="week-bar__btn" bind:tap="onPrevWeek" hover-class="week-bar__btn--hover">
+      <van-icon name="arrow-left" size="18px" />
+    </view>
+    <view class="week-bar__center">
+      <view class="week-bar__range">{{rangeText}}</view>
+      <view class="week-bar__label">{{weekLabel || '菜单预览'}}</view>
+    </view>
+    <view class="week-bar__btn" bind:tap="onNextWeek" hover-class="week-bar__btn--hover">
+      <van-icon name="arrow" size="18px" />
+    </view>
+  </view>
+
+  <!-- 日期条 -->
+  <view class="days by-animate-in by-animate-in--1">
+    <view
+      class="day {{index === activeIndex ? 'day--active' : ''}}"
+      wx:for="{{days}}"
+      wx:key="date"
+      bind:tap="onSelectDay"
+      data-index="{{index}}"
+    >
+      <text class="day__name">{{item.name}}</text>
+      <text class="day__num">{{item.dayNum}}</text>
+      <text class="day__today" wx:if="{{item.isToday}}">今</text>
+    </view>
+  </view>
+
+  <!-- 三餐内容（可左右滑动） -->
+  <view class="content" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+    <view class="content__loading" wx:if="{{loading}}">
+      <van-skeleton title row="5" loading="{{true}}" />
+    </view>
+
+    <block wx:else>
+      <view class="panel panel--{{item.type}} reveal" style="animation-delay: {{index * 60}}ms" wx:for="{{meals}}" wx:key="type">
+        <view class="panel__head">
+          <view class="panel__title">
+            <view class="panel__dot"></view>
+            <text class="panel__name">{{item.name}}</text>
+            <text class="panel__time">{{item.time}}</text>
+          </view>
+          <van-tag wx:if="{{item.reserved}}" type="success" plain>已预约</van-tag>
+        </view>
+
+        <view class="panel__dishes" wx:if="{{!item.empty}}">
+          <text class="dish" wx:for="{{item.dishes}}" wx:for-item="dishName" wx:key="*this">{{dishName}}</text>
+        </view>
+        <view class="panel__empty" wx:else>暂无菜单</view>
+
+        <view class="panel__foot" wx:if="{{!item.empty}}">
+          <text class="panel__deadline {{item.passed ? 'panel__deadline--passed' : ''}}">{{item.deadlineText}}</text>
+          <van-button
+            size="small"
+            round
+            type="{{item.reserved ? 'default' : 'primary'}}"
+            plain="{{item.reserved}}"
+            disabled="{{item.passed}}"
+            data-menu-id="{{item.menuId}}"
+            data-action="{{item.reserved ? 'cancel' : 'book'}}"
+            bind:tap="onReserve"
+          >
+            {{item.actionText}}
+          </van-button>
+        </view>
+      </view>
+
+      <view class="content__tip">
+        <van-icon name="info-o" size="13px" />
+        <text>左右滑动可切换日期，周末不供餐</text>
+      </view>
+    </block>
+  </view>
+
+  <!-- 快捷预约 -->
+  <view class="by-footer menu-actions">
+    <view class="menu-actions__item">
+      <van-button round block plain type="primary" bind:tap="onSameAsPrevDay">同上一日</van-button>
+    </view>
+    <view class="menu-actions__item">
+      <van-button round block type="primary" bind:tap="onSameAsPrevWeek">同上周</van-button>
+    </view>
+  </view>
+
+  <!-- 预约确认弹窗 -->
+  <van-popup
+    show="{{showConfirm}}"
+    position="bottom"
+    round
+    closeable
+    bind:close="onCloseConfirm"
+    custom-style="padding: 48rpx 32rpx 32rpx;"
+  >
+    <view class="confirm">
+      <view class="confirm__title">{{confirmTitle}}</view>
+      <view class="confirm__desc">{{confirmDesc}}</view>
+      <view class="confirm__meals">
+        <text class="confirm__tag" wx:for="{{confirmMeals}}" wx:key="*this">{{item}}</text>
+      </view>
+      <view class="confirm__actions">
+        <view class="confirm__btn">
+          <van-button round block bind:tap="onCloseConfirm">取消</van-button>
+        </view>
+        <view class="confirm__btn">
+          <van-button round block type="primary" loading="{{confirmLoading}}" bind:tap="onConfirmBook">
+            确认预约
+          </van-button>
+        </view>
+      </view>
+    </view>
+  </van-popup>
+</view>

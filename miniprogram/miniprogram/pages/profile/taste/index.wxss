@@ -1,0 +1,84 @@
+/* 口味偏好设置 */
+.taste-page {
+  padding: var(--space-md) var(--space-lg) calc(env(safe-area-inset-bottom) + var(--space-xl));
+  box-sizing: border-box;
+}
+
+.group-hint {
+  margin-top: var(--space-xs);
+  font-size: 24rpx;
+  color: var(--color-text-placeholder);
+}
+
+.tag-cloud {
+  margin-top: var(--space-md);
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tag {
+  padding: 12rpx 28rpx;
+  margin: 0 var(--space-sm) var(--space-sm) 0;
+  border: 2rpx solid var(--color-border);
+  border-radius: 32rpx;
+  background-color: var(--color-bg-white);
+  color: var(--color-text-secondary);
+  font-size: 26rpx;
+  transition: all 0.18s ease;
+}
+
+.tag--checked {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.tag--taboo.tag--checked {
+  border-color: var(--color-danger);
+  background-color: var(--color-danger-light);
+  color: var(--color-danger);
+}
+
+.custom-row {
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1rpx solid var(--color-border);
+  display: flex;
+  align-items: center;
+}
+
+.custom-input {
+  flex: 1;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-md);
+  background-color: var(--color-fill-light);
+  margin-right: var(--space-md);
+}
+
+/* 添加按钮：用普通 view，避免自定义组件事件取不到 dataset */
+.add-btn {
+  flex-shrink: 0;
+  padding: 0 var(--space-lg);
+  height: 64rpx;
+  line-height: 64rpx;
+  border: 2rpx solid var(--color-primary);
+  border-radius: 32rpx;
+  background-color: var(--color-bg-white);
+  color: var(--color-primary);
+  font-size: 26rpx;
+  text-align: center;
+}
+
+.add-btn--danger {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.add-btn:active {
+  opacity: 0.7;
+}
+
+.save-area {
+  margin-top: var(--space-lg);
+}

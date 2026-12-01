@@ -1,0 +1,327 @@
+/* 评价与投票 */
+.rating-page {
+  min-height: 100vh;
+  background-color: var(--color-bg);
+}
+
+.tab-body {
+  padding: var(--space-md) var(--space-lg) var(--space-xl);
+}
+
+.tab-loading {
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-white);
+}
+
+/* ===== 每日评价卡片 ===== */
+.day-card {
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-white);
+  box-shadow: var(--shadow-card);
+}
+
+.day-card + .day-card {
+  margin-top: var(--space-md);
+}
+
+.day-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.day-card__date {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* 餐次切换 */
+.segments {
+  margin-top: var(--space-md);
+  padding: 6rpx;
+  display: flex;
+  border-radius: var(--radius-md);
+  background-color: var(--color-fill);
+}
+
+.segment {
+  position: relative;
+  flex: 1;
+  padding: 14rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+  border-radius: 12rpx;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.segment--active {
+  background-color: var(--color-bg-white);
+  color: var(--color-primary);
+  font-weight: 600;
+  box-shadow: 0 2rpx 8rpx rgba(31, 35, 41, 0.08);
+}
+
+.segment--disabled {
+  color: var(--color-text-placeholder);
+  opacity: 0.55;
+}
+
+.segment__dot {
+  position: absolute;
+  top: 10rpx;
+  right: 16rpx;
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background-color: var(--color-success);
+}
+
+/* 卡片内容 */
+.day-card__body {
+  margin-top: var(--space-md);
+}
+
+.body-empty {
+  padding: var(--space-lg) 0;
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--color-text-placeholder);
+}
+
+.body-dishes {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.dish--muted {
+  opacity: 0.45;
+}
+
+.body-locked {
+  margin-top: 12rpx;
+  padding: var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background-color: var(--color-fill-light);
+  color: var(--color-text-placeholder);
+  font-size: 24rpx;
+}
+
+.body-locked text {
+  margin-left: var(--space-xs);
+}
+
+.body-rate {
+  margin-top: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.body-rate__score {
+  font-size: 24rpx;
+  color: var(--color-text-placeholder);
+}
+
+.body-reason {
+  margin-top: var(--space-sm);
+  padding: 12rpx 20rpx;
+  border-radius: var(--radius-md);
+  background-color: var(--color-fill-light);
+}
+
+.body-submit {
+  margin-top: var(--space-md);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.body-rated {
+  margin-top: 12rpx;
+}
+
+.body-rated__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.body-rated__reason {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+}
+
+/* ===== 按天投票 ===== */
+.vote-head {
+  margin-bottom: var(--space-md);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.vote-head__title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.vote-head__sub {
+  font-size: 22rpx;
+  color: var(--color-text-placeholder);
+}
+
+.vote-day {
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-white);
+  box-shadow: var(--shadow-card);
+}
+
+.vote-day + .vote-day {
+  margin-top: var(--space-md);
+}
+
+.vote-day__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vote-day__left {
+  display: flex;
+  align-items: center;
+}
+
+.vote-day__date {
+  margin-right: var(--space-sm);
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.vote-day__count {
+  font-size: 22rpx;
+  color: var(--color-text-placeholder);
+}
+
+.vote-day__dishes {
+  margin-top: var(--space-sm);
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* 餐次分组 */
+.vote-meal {
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1rpx solid var(--color-border);
+}
+
+.vote-meal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vote-meal__left {
+  display: flex;
+  align-items: center;
+}
+
+.vote-meal__dot {
+  width: 10rpx;
+  height: 10rpx;
+  margin-right: 12rpx;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+}
+
+.vote-meal__dot--breakfast {
+  background-color: var(--color-breakfast);
+}
+
+.vote-meal__dot--lunch {
+  background-color: var(--color-lunch);
+}
+
+.vote-meal__dot--dinner {
+  background-color: var(--color-dinner);
+}
+
+.vote-meal__name {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.vote-meal__status {
+  font-size: 22rpx;
+  color: var(--color-text-placeholder);
+}
+
+.vote-meal__status--ok {
+  color: var(--color-success);
+}
+
+.vote-chip--locked {
+  background-color: var(--color-fill-soft);
+  border-color: var(--color-border);
+  color: var(--color-text-placeholder);
+  opacity: 0.6;
+}
+
+.vote-day__hint {
+  margin-top: var(--space-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  color: var(--color-text-placeholder);
+}
+
+.vote-day__hint text {
+  margin-left: 6rpx;
+}
+
+.vote-chip {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 24rpx;
+  margin: 0 var(--space-sm) var(--space-sm) 0;
+  border: 2rpx solid var(--color-border);
+  border-radius: 32rpx;
+  background-color: var(--color-bg-white);
+  color: var(--color-text-secondary);
+  font-size: 26rpx;
+  transition: all 0.18s ease;
+}
+
+.vote-chip--checked {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.vote-chip__name {
+  margin-left: 6rpx;
+}
+
+.vote-day__empty {
+  margin-top: var(--space-md);
+  font-size: 26rpx;
+  color: var(--color-text-placeholder);
+}
+
+.vote-day__foot {
+  margin-top: var(--space-sm);
+  display: flex;
+  justify-content: flex-end;
+}
