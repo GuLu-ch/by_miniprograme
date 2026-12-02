@@ -69,7 +69,7 @@ def export_menus(
 ) -> StreamingResponse:
     monday = monday_of(start_date)
     stream = menu_excel.export_week(db, monday)
-    filename = f'menu-{monday.isoformat()}.xlsx'
+    filename = f'menu_template_{monday.isoformat()}.xlsx'
     return StreamingResponse(
         stream,
         media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

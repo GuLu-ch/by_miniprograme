@@ -50,7 +50,7 @@ interface CopyItem {
   dishIds: number[];
 }
 
-const DEFAULT_CATEGORIES = ['主食', '荤菜', '素菜', '汤', '小吃', '饮品', '其他'];
+const DEFAULT_CATEGORIES = ['主食', '荤菜', '素菜', '汤品', '小菜', '凉菜', '其他'];
 const MEAL_DOTS: Record<CanteenMealType, string> = {
   breakfast: 'amber',
   lunch: 'green',
@@ -86,14 +86,13 @@ const categoryOptions = computed<SelectOption[]>(() => {
   return [...values].map((value) => ({ label: value, value }));
 });
 
-/** 固定展示 7 天，周六日标记为休息日。 */
+/** 仅展示工作日；周六日不供餐。 */
 const weekDays = computed(() =>
-  Array.from({ length: 7 }, (_, index) => {
+  Array.from({ length: 5 }, (_, index) => {
     const date = addDays(weekStart.value, index);
     return {
       date,
       weekday: index,
-      isWeekend: index >= 5,
       day: weekMenu.value?.days.find((item) => item.date === date)
     };
   })
@@ -419,7 +418,7 @@ onMounted(loadWeek);
           本周共 <strong>{{ totalDishes }}</strong> 道菜 · 已排
           <strong>{{ scheduledCount }}</strong> / 15 餐
         </span>
-        <span>导入时按「日期 + 餐次」整餐替换；周六日不供餐</span>
+        <span>导入时按「日期 + 餐次」整餐替换；模板按旧版格式，仅包含周一至周五</span>
       </div>
     </NCard>
 
@@ -430,10 +429,7 @@ onMounted(loadWeek);
             v-for="item in weekDays"
             :key="item.date"
             class="day-column card-wrapper"
-            :class="{
-              'day-column--today': item.date === today,
-              'day-column--weekend': item.isWeekend
-            }"
+            :class="{ 'day-column--today': item.date === today }"
           >
             <header class="day-column__head">
               <div>
@@ -443,43 +439,36 @@ onMounted(loadWeek);
               <span v-if="item.date === today" class="today-tag">今天</span>
             </header>
 
-            <div v-if="item.isWeekend" class="weekend-body">
-              <span class="weekend-dot"></span>
-              休息日
-            </div>
-
-            <template v-else>
-              <button
-                v-for="mealType in MEAL_ORDER"
-                :key="mealType"
-                type="button"
-                class="meal-block"
-                @click="openEditor(item.date, mealType, item.day)"
-              >
-                <span class="meal-block__head">
-                  <span class="meal-name">
-                    <i class="meal-dot" :class="`meal-dot--${MEAL_DOTS[mealType]}`"></i>
-                    {{ MEAL_LABELS[mealType] }}
-                  </span>
-                  <span class="meal-action">
-                    {{ dishesOf(item.day, mealType).length ? `${dishesOf(item.day, mealType).length} 道` : '未排' }}
-                    <AppIcon name="edit" :size="12" />
-                  </span>
+            <button
+              v-for="mealType in MEAL_ORDER"
+              :key="mealType"
+              type="button"
+              class="meal-block"
+              @click="openEditor(item.date, mealType, item.day)"
+            >
+              <span class="meal-block__head">
+                <span class="meal-name">
+                  <i class="meal-dot" :class="`meal-dot--${MEAL_DOTS[mealType]}`"></i>
+                  {{ MEAL_LABELS[mealType] }}
                 </span>
-
-                <span v-if="dishesOf(item.day, mealType).length" class="dish-list">
-                  <span
-                    v-for="dish in dishesOf(item.day, mealType)"
-                    :key="dish.id"
-                    class="dish-row"
-                  >
-                    <span class="dish-name">{{ dish.name }}</span>
-                    <span class="dish-type">{{ dish.category || '其他' }}</span>
-                  </span>
+                <span class="meal-action">
+                  {{ dishesOf(item.day, mealType).length ? `${dishesOf(item.day, mealType).length} 道` : '未排' }}
+                  <AppIcon name="edit" :size="12" />
                 </span>
-                <span v-else class="dish-empty">＋ 添加菜品</span>
-              </button>
-            </template>
+              </span>
+
+              <span v-if="dishesOf(item.day, mealType).length" class="dish-list">
+                <span
+                  v-for="dish in dishesOf(item.day, mealType)"
+                  :key="dish.id"
+                  class="dish-row"
+                >
+                  <span class="dish-name">{{ dish.name }}</span>
+                  <span class="dish-type">{{ dish.category || '其他' }}</span>
+                </span>
+              </span>
+              <span v-else class="dish-empty">＋ 添加菜品</span>
+            </button>
           </article>
         </div>
       </div>
@@ -625,8 +614,8 @@ onMounted(loadWeek);
 
 .week-board {
   display: grid;
-  min-width: 1050px;
-  grid-template-columns: repeat(7, minmax(150px, 1fr));
+  min-width: 720px;
+  grid-template-columns: repeat(5, minmax(150px, 1fr));
   gap: 12px;
 }
 
@@ -643,10 +632,6 @@ onMounted(loadWeek);
   box-shadow:
     0 0 0 1px var(--soy-primary) inset,
     var(--soy-shadow-card) !important;
-}
-
-.day-column--weekend {
-  background: #fbfbfc;
 }
 
 .day-column__head {
@@ -682,24 +667,6 @@ onMounted(loadWeek);
   color: var(--soy-primary);
   font-size: 10.5px;
   line-height: 16px;
-}
-
-.weekend-body {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 38px 0;
-  color: #b6bfcb;
-  font-size: 12px;
-}
-
-.weekend-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #dfe3e9;
 }
 
 .meal-block {
@@ -898,10 +865,6 @@ onMounted(loadWeek);
 
   .day-column__head {
     padding-bottom: 7px;
-  }
-
-  .weekend-body {
-    padding: 18px 0;
   }
 
   .toolbar {

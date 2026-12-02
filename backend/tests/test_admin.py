@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from io import BytesIO
 
 from fastapi.testclient import TestClient
-from openpyxl import load_workbook
+from openpyxl import Workbook, load_workbook
 
 from app.main import app
 from app.utils.date_utils import today_cn
@@ -343,7 +343,27 @@ def test_menu_export_and_import() -> None:
         assert len(exported.content) > 1000
         assert 'spreadsheetml' in exported.headers['content-type']
 
-        # 把导出的内容重新导入同一周
+        workbook = load_workbook(BytesIO(exported.content))
+        assert '菜单' in workbook.sheetnames
+        assert '填写说明' in workbook.sheetnames
+        sheet = workbook['菜单']
+        assert [sheet.cell(1, column).value for column in range(1, 6)] == [
+            '日期',
+            '星期',
+            '餐次',
+            '菜品名称',
+            '菜品类型',
+        ]
+        # 早餐 5 行、午餐 6 行、晚餐 5 行 × 5 天
+        assert sheet.max_row == 1 + 5 * (5 + 6 + 5)
+        weekdays = {
+            sheet.cell(row, 2).value
+            for row in range(2, sheet.max_row + 1)
+            if sheet.cell(row, 2).value
+        }
+        assert weekdays <= {'周一', '周二', '周三', '周四', '周五'}
+
+        # 导出的模板可直接重新导入
         imported = client.post(
             '/api/menus/import',
             params={'startDate': NEXT_MONDAY.isoformat()},
@@ -359,21 +379,19 @@ def test_menu_export_and_import() -> None:
         assert imported['code'] == 0, imported
         assert imported['data']['updated'] >= 1
 
-        # 修改 Excel 中某个餐次的菜品后重新导入，应整餐替换
-        workbook = load_workbook(BytesIO(exported.content))
-        sheet = workbook.active
-        target_date = ''
-        target_meal = ''
-        for row in sheet.iter_rows(min_row=2):
-            if row[2].value:
-                target_date = str(row[0].value)[:10]
-                target_meal = str(row[1].value).strip()
-                row[2].value = '导入测试菜'
-                break
-        assert target_date and target_meal
-
+        # 合并单元格的旧版模板：日期/餐次只在首行有值，导入时向下沿用
+        custom = Workbook()
+        custom_sheet = custom.active
+        custom_sheet.title = '菜单'
+        custom_sheet.append(['日期', '星期', '餐次', '菜品名称', '菜品类型'])
+        custom_sheet.append([NEXT_MONDAY.isoformat(), '周一', '午餐', '导入测试菜', '荤菜'])
+        custom_sheet.append([None, None, None, '导入测试菜2', '素菜'])
+        custom_sheet.merge_cells('A2:A3')
+        custom_sheet.merge_cells('B2:B3')
+        custom_sheet.merge_cells('C2:C3')
         buffer = BytesIO()
-        workbook.save(buffer)
+        custom.save(buffer)
+
         replaced = client.post(
             '/api/menus/import',
             params={'startDate': NEXT_MONDAY.isoformat()},
@@ -387,15 +405,23 @@ def test_menu_export_and_import() -> None:
             headers=admin,
         ).json()
         assert replaced['code'] == 0, replaced
+        assert replaced['data']['updated'] == 1
+        assert replaced['data']['skipped'] == 0
 
         weekly = client.get(
             '/api/menus/weekly',
             params={'startDate': NEXT_MONDAY.isoformat()},
             headers=admin,
         ).json()['data']
-        meal_key = {'早餐': 'breakfast', '午餐': 'lunch', '晚餐': 'dinner'}[target_meal]
-        day = next(item for item in weekly['days'] if item['date'] == target_date)
-        assert [dish['name'] for dish in day['meals'][meal_key]['dishes']] == ['导入测试菜']
+        day = next(item for item in weekly['days'] if item['date'] == NEXT_MONDAY.isoformat())
+        assert [dish['name'] for dish in day['meals']['lunch']['dishes']] == [
+            '导入测试菜',
+            '导入测试菜2',
+        ]
+
+        dishes = client.get('/api/dishes', headers=admin).json()['data']
+        imported_dish = next(item for item in dishes if item['name'] == '导入测试菜2')
+        assert imported_dish['category'] == '素菜'
 
         # 导入非 Excel 内容应失败
         bad = client.post(
