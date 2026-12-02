@@ -6,9 +6,7 @@ import {
   NCard,
   NForm,
   NFormItem,
-  NInput,
   NSpin,
-  NSwitch,
   NTimePicker
 } from 'naive-ui';
 import PageHeader from '@/components/page-header/index.vue';
@@ -36,19 +34,13 @@ const saving = ref(false);
 const formModel = reactive<{
   deadlineTime: number | null;
   mealTimes: Record<(typeof MEAL_ITEMS)[number]['key'], TimeRange>;
-  remindEnabled: boolean;
-  remindTime: number | null;
-  remindTemplateId: string;
 }>({
   deadlineTime: null,
   mealTimes: {
     breakfast: { start: null, end: null },
     lunch: { start: null, end: null },
     dinner: { start: null, end: null }
-  },
-  remindEnabled: false,
-  remindTime: null,
-  remindTemplateId: ''
+  }
 });
 
 /** HH:mm 转当天时间戳，供 NTimePicker 使用。 */
@@ -89,10 +81,7 @@ const DEFAULTS: Record<string, string> = {
   reservation_deadline_time: '20:00',
   meal_time_breakfast: '07:00-09:00',
   meal_time_lunch: '11:30-13:30',
-  meal_time_dinner: '17:30-19:30',
-  remind_enabled: 'false',
-  remind_time: '19:00',
-  remind_template_id: ''
+  meal_time_dinner: '17:30-19:30'
 };
 
 /** 读取并转换系统设置。 */
@@ -109,9 +98,6 @@ async function loadSettings(): Promise<void> {
     formModel.mealTimes.breakfast = parseRange(values.meal_time_breakfast);
     formModel.mealTimes.lunch = parseRange(values.meal_time_lunch);
     formModel.mealTimes.dinner = parseRange(values.meal_time_dinner);
-    formModel.remindEnabled = values.remind_enabled === 'true';
-    formModel.remindTime = hhmmToTimestamp(values.remind_time);
-    formModel.remindTemplateId = values.remind_template_id ?? '';
   } catch {
     // 请求层已统一提示
   } finally {
@@ -140,11 +126,6 @@ async function saveSettings(): Promise<void> {
     }
   }
 
-  if (formModel.remindEnabled && formModel.remindTime === null) {
-    window.$message?.warning('请选择预约提醒时间');
-    return;
-  }
-
   const items: SettingItem[] = [
     {
       key: 'reservation_deadline_time',
@@ -161,18 +142,6 @@ async function saveSettings(): Promise<void> {
     {
       key: 'meal_time_dinner',
       value: formatRange(formModel.mealTimes.dinner)
-    },
-    {
-      key: 'remind_enabled',
-      value: formModel.remindEnabled ? 'true' : 'false'
-    },
-    {
-      key: 'remind_time',
-      value: timestampToHhmm(formModel.remindTime) || '19:00'
-    },
-    {
-      key: 'remind_template_id',
-      value: formModel.remindTemplateId.trim()
     }
   ];
 
@@ -194,7 +163,7 @@ onMounted(loadSettings);
   <div class="settings-page">
     <PageHeader
       title="总体设置"
-      description="配置预约截止时间、三餐供应时间与预约提醒，修改后会立即影响小程序端。"
+      description="配置预约截止时间与三餐供应时间，修改后会立即影响小程序端。"
     >
       <template #actions>
         <NButton secondary :disabled="loading || saving" @click="loadSettings">还原</NButton>
@@ -254,37 +223,6 @@ onMounted(loadSettings);
               </div>
               <span class="meal-time-card__hint">员工端展示的{{ meal.label }}供应时间段</span>
             </div>
-          </div>
-        </NCard>
-
-        <NCard title="预约提醒" :bordered="false" class="card-wrapper" size="small">
-          <div class="remind-switch">
-            <div>
-              <strong>开启预约提醒</strong>
-              <p>按提醒时间向未预约次日餐次的员工发送订阅消息，需要在小程序后台配置模板。</p>
-            </div>
-            <NSwitch v-model:value="formModel.remindEnabled" />
-          </div>
-
-          <div class="remind-grid">
-            <NFormItem label="提醒时间">
-              <NTimePicker
-                v-model:value="formModel.remindTime"
-                format="HH:mm"
-                :minute-step="5"
-                :disabled="!formModel.remindEnabled"
-                placeholder="选择时间"
-                class="time-picker"
-              />
-            </NFormItem>
-            <NFormItem label="订阅消息模板 ID">
-              <NInput
-                v-model:value="formModel.remindTemplateId"
-                maxlength="100"
-                :disabled="!formModel.remindEnabled"
-                placeholder="选填，填写微信公众平台模板 ID"
-              />
-            </NFormItem>
           </div>
         </NCard>
       </NForm>
@@ -393,37 +331,6 @@ onMounted(loadSettings);
   font-size: 11.5px;
 }
 
-.remind-switch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 14px 16px;
-  border: 1px solid var(--soy-border);
-  border-radius: 6px;
-  background: #fafafc;
-}
-
-.remind-switch strong {
-  color: var(--soy-text);
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.remind-switch p {
-  margin: 4px 0 0;
-  color: var(--soy-text-muted);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.remind-grid {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 16px;
-  margin-top: 16px;
-}
-
 .settings-footer {
   display: flex;
   justify-content: flex-end;
@@ -432,8 +339,7 @@ onMounted(loadSettings);
 }
 
 @media (max-width: 900px) {
-  .meal-time-grid,
-  .remind-grid {
+  .meal-time-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
@@ -445,10 +351,6 @@ onMounted(loadSettings);
 
   .form-hint {
     margin: 0 0 8px;
-  }
-
-  .remind-switch {
-    align-items: flex-start;
   }
 }
 

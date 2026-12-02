@@ -35,11 +35,6 @@ export const ensureSettings = async (force = false): Promise<Record<string, stri
   return cache ?? {};
 };
 
-/** 读取某个设置项 */
-export const getSetting = (key: string, fallback = ''): string => {
-  return cache?.[key] ?? fallback;
-};
-
 /** 读取某餐次的供应时间 */
 export const getMealTime = (mealType: string): string => {
   return cache?.[`meal_time_${mealType}`] ?? DEFAULT_MEAL_TIMES[mealType] ?? '';

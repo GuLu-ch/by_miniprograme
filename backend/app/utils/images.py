@@ -27,12 +27,10 @@ def dump_images(urls: list[str]) -> str:
     return ','.join(seen)
 
 
-def load_images(text: str | None, legacy: str | None = None) -> list[str]:
-    """存储字符串转列表；旧数据回退到单图字段"""
+def load_images(text: str | None) -> list[str]:
+    """存储字符串转列表"""
     if text:
         return [item for item in text.split(',') if item]
-    if legacy:
-        return [legacy]
     return []
 
 

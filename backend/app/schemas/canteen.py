@@ -15,7 +15,6 @@ class DishOut(CamelModel):
     id: int
     name: str
     category: str | None = None
-    image_url: str | None = None
 
 
 class DishIn(CamelModel):
@@ -23,7 +22,6 @@ class DishIn(CamelModel):
 
     name: str = Field(min_length=1, max_length=100)
     category: str | None = Field(default=None, max_length=30)
-    image_url: str | None = Field(default=None, max_length=500)
 
 
 class MealMenuOut(CamelModel):
@@ -97,13 +95,6 @@ class BatchReservationOut(CamelModel):
     failed: list[BatchFailedOut] = Field(default_factory=list)
 
 
-class SettingOut(CamelModel):
-    """系统设置项"""
-
-    key: str
-    value: str
-
-
 class SettingIn(CamelModel):
     """系统设置更新项"""
 
@@ -146,14 +137,6 @@ class RatingIn(CamelModel):
     menu_id: int
     rating: float = Field(ge=0.5, le=5)
     reason: str | None = Field(default=None, max_length=500)
-
-
-class RateableMealOut(CamelModel):
-    """可评价的餐次"""
-
-    menu_id: int
-    date: date
-    meal_type: str
 
 
 class RatingMealOut(CamelModel):

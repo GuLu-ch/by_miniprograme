@@ -46,7 +46,7 @@ def _meals_of_day(db: Session, user: User, day: date, deadline_text: str) -> dic
             result[meal_type] = None
             continue
         dishes = [
-            DishOut(id=item.dish.id, name=item.dish.name, category=item.dish.category, image_url=item.dish.image_url)
+            DishOut(id=item.dish.id, name=item.dish.name, category=item.dish.category)
             for item in sorted(menu.items, key=lambda item: item.sort_order)
         ]
         result[meal_type] = MealMenuOut(
@@ -96,7 +96,7 @@ def get_next_day_menu(db: Session, user: User) -> NextDayMenuOut:
     )
 
 
-def set_daily_menu(db: Session, user: User, day: date, meal_type: str, dish_ids: list[int]) -> None:
+def set_daily_menu(db: Session, day: date, meal_type: str, dish_ids: list[int]) -> None:
     """设置某日某餐菜单（整体替换菜品）"""
     if is_weekend(day):
         raise bad_request(2001, '食堂仅在工作日供餐')
@@ -110,7 +110,7 @@ def set_daily_menu(db: Session, user: User, day: date, meal_type: str, dish_ids:
 
     menu = db.query(MealMenu).filter(MealMenu.menu_date == day, MealMenu.meal_type == meal_type).first()
     if not menu:
-        menu = MealMenu(menu_date=day, meal_type=meal_type, created_by=user.id)
+        menu = MealMenu(menu_date=day, meal_type=meal_type)
         db.add(menu)
         db.flush()
 

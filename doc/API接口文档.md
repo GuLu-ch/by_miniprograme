@@ -255,14 +255,15 @@
 
 ## 5. 食堂 `/api`
 
-### 5.1 菜品库
+### 5.1 菜品
+
+菜品不单独维护页面，由菜单编辑按菜名自动创建或更新分类。
 
 | 接口 | 方法 | 权限 | 说明 |
 |---|---|---|---|
-| `/api/dishes` | GET | 登录 | 列表，`keyword` 可选 |
-| `/api/dishes` | POST | 厨师+ | `{ "name", "category", "imageUrl" }` |
-| `/api/dishes/{id}` | PUT | 厨师+ | 修改 |
-| `/api/dishes/{id}` | DELETE | 厨师+ | 删除 |
+| `/api/dishes` | GET | 登录 | 列表 `[{ "id", "name", "category" }]` |
+| `/api/dishes` | POST | 厨师+ | `{ "name", "category" }` |
+| `/api/dishes/{id}` | PUT | 厨师+ | 修改名称/分类 |
 
 ### 5.2 按周查询菜单
 
@@ -395,13 +396,7 @@
 
 重复评价 → `2007`。只能评价今天及之前、且已过供应时间（`meal_time_*`）的餐次。
 
-### 5.16 可评价餐次列表
-
-`GET /api/ratings/available`　员工
-
-响应：最近 7 天内已过就餐时间且未评价的餐次 `[{ "menuId", "date", "mealType" }]`。
-
-### 5.16.1 评价总览（按天）
+### 5.16 评价总览（按天）
 
 `GET /api/ratings/overview?days=7`　员工
 
@@ -425,7 +420,7 @@
 
 评价**不要求预约记录或签到**。员工可能忘记预约但实际就餐，因此系统只校验餐次已经结束，避免把“未预约”直接视为“未就餐”。
 
-### 5.16.2 评价统计（后台）
+### 5.16.1 评价统计（后台）
 
 `GET /api/ratings/stats?startDate=2026-12-01`　厨师+
 
@@ -468,8 +463,8 @@
     "weekday": 2,
     "votedDishIds": [3, 7],
     "meals": {
-      "breakfast": { "finished": true, "dishes": [{ "id": 1, "name": "鲜肉包", "category": "主食", "imageUrl": null }] },
-      "lunch": { "finished": false, "dishes": [{ "id": 6, "name": "红烧肉", "category": "荤菜", "imageUrl": null }] },
+      "breakfast": { "finished": true, "dishes": [{ "id": 1, "name": "鲜肉包", "category": "主食" }] },
+      "lunch": { "finished": false, "dishes": [{ "id": 6, "name": "红烧肉", "category": "荤菜" }] },
       "dinner": null
     }
   }
@@ -692,7 +687,7 @@
 
 `GET /api/settings`　登录
 
-员工返回 `reservation_deadline_time`、`meal_time_breakfast`、`meal_time_lunch`、`meal_time_dinner`；管理员/厨师返回全部。
+员工与管理员/厨师均返回全部设置项。
 
 ```json
 [
@@ -743,4 +738,5 @@
 | 2026-12-02 | 后台食堂模块完成：菜品库、按周菜单与 Excel 导入导出、就餐统计、匿名反馈、评价/投票统计、心愿菜单、食堂设置；反馈与心愿列表支持状态、关键词筛选 |
 | 2026-12-02 | 按反馈调整食堂后台：取消独立菜品库，菜单内联维护菜名/分类并支持复制上周；评价按天聚合早中晚；食堂设置移入侧边栏「总体设置」并使用时间选择器 |
 | 2026-12-02 | 菜单模板改为旧版格式：日期/星期/餐次/菜品名称/菜品类型，仅周一至周五，早餐 5 行、午餐 6 行、晚餐 5 行；导入兼容合并单元格 |
+| 2026-12-02 | 精简接口与数据结构：删除菜品删除接口、可评价餐次接口、未实现的预约提醒设置；移除 `dishes.image_url`、`meal_menus.created_by`、`dish_votes.vote_date`、打卡/证书单图兼容字段及 `system_settings.description` |
 

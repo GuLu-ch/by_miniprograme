@@ -21,6 +21,23 @@ NEXT_MONDAY = CUR_MONDAY + timedelta(days=7)
 LAST_MONDAY = CUR_MONDAY - timedelta(days=7)
 
 
+def _recent_weekday(days_back: int) -> date:
+    """取 today 之前最近的工作日，用于评价「最近 7 天」窗口内的测试"""
+    day = TODAY - timedelta(days=days_back)
+    while day.weekday() >= 5:
+        day -= timedelta(days=1)
+    return day
+
+
+# 两个不同的最近工作日，避免评价测试之间互相影响
+RECENT_DAY = _recent_weekday(1)
+RECENT_DAY_2 = _recent_weekday(2)
+while RECENT_DAY_2 == RECENT_DAY:
+    RECENT_DAY_2 -= timedelta(days=1)
+    while RECENT_DAY_2.weekday() >= 5:
+        RECENT_DAY_2 -= timedelta(days=1)
+
+
 def _week_key(day: date) -> str:
     iso = day.isocalendar()
     return f'{iso.year}-W{iso.week:02d}'
@@ -247,7 +264,12 @@ def test_admin_can_set_menu_and_read_all_settings() -> None:
 
         settings_body = client.get('/api/settings', headers=headers).json()
         keys = {item['key'] for item in settings_body['data']}
-        assert 'remind_enabled' in keys
+        assert keys == {
+            'reservation_deadline_time',
+            'meal_time_breakfast',
+            'meal_time_lunch',
+            'meal_time_dinner',
+        }
 
 
 def test_weekend_menu_rejected() -> None:
@@ -302,18 +324,21 @@ def test_rating_requires_reason_for_low_score() -> None:
         assert duplicate['code'] == 2007
 
 
-def test_rating_available_excludes_rated() -> None:
+def test_rating_overview_marks_rated() -> None:
     with _client() as client:
         admin = _admin_headers(client)
         staff = _login(client, STAFF_PHONE)
-        menu_id = _create_past_menu(client, admin, LAST_MONDAY + timedelta(days=2))
+        menu_id = _create_past_menu(client, admin, RECENT_DAY)
 
-        before = client.get('/api/ratings/available', headers=staff).json()
-        assert menu_id in {item['menuId'] for item in before['data']}
+        before = client.get('/api/ratings/overview', headers=staff).json()
+        day = next(item for item in before['data'] if item['date'] == RECENT_DAY.isoformat())
+        assert day['meals']['lunch']['menuId'] == menu_id
+        assert day['meals']['lunch']['rated'] is False
 
         client.post('/api/ratings', json={'menuId': menu_id, 'rating': 5}, headers=staff)
-        after = client.get('/api/ratings/available', headers=staff).json()
-        assert menu_id not in {item['menuId'] for item in after['data']}
+        after = client.get('/api/ratings/overview', headers=staff).json()
+        day = next(item for item in after['data'] if item['date'] == RECENT_DAY.isoformat())
+        assert day['meals']['lunch']['rated'] is True
 
 
 def test_rating_future_menu_rejected() -> None:
@@ -329,7 +354,7 @@ def test_rating_half_star_in_overview() -> None:
     with _client() as client:
         admin = _admin_headers(client)
         staff = _login(client, STAFF_PHONE)
-        day = LAST_MONDAY + timedelta(days=2)
+        day = RECENT_DAY_2
         menu_id = _create_past_menu(client, admin, day)
 
         created = client.post(

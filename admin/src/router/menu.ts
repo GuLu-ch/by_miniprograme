@@ -103,7 +103,7 @@ export const ADMIN_MENU: AdminMenuItem[] = [
     routeName: 'settings',
     label: '总体设置',
     icon: 'settings',
-    description: '预约规则、供餐时间与提醒配置',
+    description: '预约规则与供餐时间配置',
     roles: ['admin']
   }
 ];

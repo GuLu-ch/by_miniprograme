@@ -16,7 +16,6 @@ from app.core.exceptions import bad_request, not_found
 from app.models.canteen import MealMenu, MealRating
 from app.models.user import User
 from app.schemas.canteen import (
-    RateableMealOut,
     RatingDayOut,
     RatingMealOut,
     RatingReasonOut,
@@ -36,27 +35,6 @@ def _is_finished(db: Session, menu: MealMenu) -> bool:
 def _score_of(rating_half: int) -> float:
     """半星单位转星级"""
     return rating_half / 2
-
-
-def available(db: Session, user: User, days: int = 7) -> list[RateableMealOut]:
-    """最近 N 天内已结束且未评价的餐次"""
-    start: date = today_cn() - timedelta(days=days - 1)
-    rated_ids = {
-        row.meal_menu_id
-        for row in db.query(MealRating).filter(MealRating.user_id == user.id).all()
-    }
-    menus = (
-        db.query(MealMenu)
-        .filter(MealMenu.menu_date >= start, MealMenu.menu_date <= today_cn())
-        .order_by(MealMenu.menu_date.desc(), MealMenu.meal_type)
-        .all()
-    )
-    result: list[RateableMealOut] = []
-    for menu in menus:
-        if menu.id in rated_ids or not menu.items or not _is_finished(db, menu):
-            continue
-        result.append(RateableMealOut(menu_id=menu.id, date=menu.menu_date, meal_type=menu.meal_type))
-    return result
 
 
 def overview(db: Session, user: User, days: int = 7) -> list[RatingDayOut]:

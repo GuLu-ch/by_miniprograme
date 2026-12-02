@@ -91,13 +91,6 @@ export const MEAL_NAMES: Record<string, string> = {
   dinner: '晚餐',
 };
 
-/** 餐次供应时间（仅用于展示） */
-export const MEAL_TIMES: Record<string, string> = {
-  breakfast: '07:00 - 09:00',
-  lunch: '11:30 - 13:30',
-  dinner: '17:30 - 19:30',
-};
-
 /**
  * 解析后端日期时间 `YYYY-MM-DD HH:mm:ss`。
  * 部分 iOS WebView 不支持空格分隔格式，因此按字段手动构造 Date。

@@ -21,7 +21,7 @@ def _out(certificate: Certificate, user_name: str | None = None) -> CertificateO
     return CertificateOut(
         id=certificate.id,
         certificate_name=certificate.certificate_name,
-        image_urls=load_images(certificate.image_urls, certificate.image_url),
+        image_urls=load_images(certificate.image_urls),
         issued_date=certificate.issued_date,
         issuer=certificate.issuer,
         status=certificate.status,
@@ -38,7 +38,6 @@ def create(db: Session, user: User, payload: CertificateIn) -> None:
         Certificate(
             user_id=user.id,
             certificate_name=payload.certificate_name,
-            image_url=payload.image_urls[0],
             image_urls=dump_images(payload.image_urls),
             issued_date=payload.issued_date,
             issuer=payload.issuer,

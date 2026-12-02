@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import SessionLocal
 from app.core.security import hash_password
-from app.models.canteen import Dish, MealMenu, MealRating, MenuItem
+from app.models.canteen import Dish, MealMenu, MenuItem
 from app.models.checkin import ExerciseTask, QuarterlyTask, SportType
 from app.models.enums import MealType, UserRole
 from app.models.system import DEFAULT_SETTINGS, SystemSetting
@@ -102,10 +102,10 @@ def _seed_dishes(db: Session) -> dict[str, Dish]:
 
 def _seed_settings(db: Session) -> None:
     """写入默认系统设置"""
-    for key, (value, description) in DEFAULT_SETTINGS.items():
+    for key, value in DEFAULT_SETTINGS.items():
         if db.query(SystemSetting).filter(SystemSetting.key == key).first():
             continue
-        db.add(SystemSetting(key=key, value=value, description=description))
+        db.add(SystemSetting(key=key, value=value))
 
 
 def _seed_menus(db: Session, dishes: dict[str, Dish]) -> None:
@@ -197,20 +197,6 @@ def _seed_checkin_tasks(db: Session) -> None:
         )
 
 
-def _migrate_rating_scale(db: Session) -> None:
-    """
-    评分改为按半星存储（1–10）后的一次性迁移。
-    历史数据是整数星级（1–5），乘以 2 即为正确的半星单位。
-    通过 system_settings 中的标记保证只执行一次。
-    """
-    marker = db.query(SystemSetting).filter(SystemSetting.key == 'rating_scale_v2').first()
-    if marker:
-        return
-    db.query(MealRating).update({MealRating.rating: MealRating.rating * 2})
-    db.add(SystemSetting(key='rating_scale_v2', value='true', description='评分按半星（1-10）存储'))
-    db.commit()
-
-
 def seed_data() -> None:
     """初始化演示数据（幂等）"""
     db = SessionLocal()
@@ -223,7 +209,6 @@ def seed_data() -> None:
         _seed_sport_types(db)
         _seed_checkin_tasks(db)
         db.commit()
-        _migrate_rating_scale(db)
     except Exception:  # noqa: BLE001 - 初始化失败需回滚并抛出
         db.rollback()
         raise

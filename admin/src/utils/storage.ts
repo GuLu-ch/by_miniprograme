@@ -37,7 +37,7 @@ export const setToken = (token: string): void => {
 };
 
 /** 删除 token。 */
-export const removeToken = (): void => remove(ADMIN_TOKEN_KEY);
+const removeToken = (): void => remove(ADMIN_TOKEN_KEY);
 
 /** 读取缓存的用户信息，解析失败时清理脏数据。 */
 export const getStoredUser = (): AuthUser | null => {
@@ -58,7 +58,7 @@ export const setStoredUser = (user: AuthUser): void => {
 };
 
 /** 删除用户信息。 */
-export const removeStoredUser = (): void => remove(ADMIN_USER_KEY);
+const removeStoredUser = (): void => remove(ADMIN_USER_KEY);
 
 /** 清空全部管理端登录态。 */
 export const clearAuthStorage = (): void => {

@@ -84,8 +84,6 @@ class ExerciseCheckin(Base):
     calories = Column(Integer)
     # 公里数 ×10 存储，避免浮点
     distance_km = Column(Integer)
-    # 兼容旧字段：始终写入第一张图
-    image_url = Column(String(500))
     # 多张图片，逗号分隔
     image_urls = Column(Text, nullable=False, default='')
     status = Column(String(10), nullable=False, default=ReviewStatus.PENDING)
@@ -122,7 +120,6 @@ class TaskCheckin(Base):
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('users.id'), nullable=False)
     quarterly_task_id = Column(Integer, ForeignKey('quarterly_tasks.id'), nullable=False)
-    image_url = Column(String(500))
     image_urls = Column(Text, nullable=False, default='')
     remark = Column(String(200))
     status = Column(String(10), nullable=False, default=ReviewStatus.PENDING)
@@ -142,7 +139,6 @@ class Certificate(Base):
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('users.id'), nullable=False)
     certificate_name = Column(String(100), nullable=False)
-    image_url = Column(String(500))
     image_urls = Column(Text, nullable=False, default='')
     issued_date = Column(Date)
     issuer = Column(String(100))

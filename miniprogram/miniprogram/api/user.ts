@@ -17,12 +17,6 @@ export const updateProfile = (gender: Gender, avatarUrl?: string): Promise<void>
 export const updateAvatar = (avatarUrl: string): Promise<void> =>
   put<void>('/users/me/avatar', { avatarUrl });
 
-/** 获取系统设置中的预约截止时间 */
-export const getReservationDeadline = (): Promise<string> =>
-  get<{ key: string; value: string }[]>('/settings').then(
-    (list) => list.find((item) => item.key === 'reservation_deadline_time')?.value ?? '20:00'
-  );
-
 /** 系统设置项 */
 export interface SettingItem {
   key: string;

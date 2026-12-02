@@ -18,16 +18,6 @@ export const info = (message: string): void => {
   wx.showToast({ title: message, icon: 'none', duration: 2500 });
 };
 
-/** 显示加载中 */
-export const showLoading = (message = '加载中'): void => {
-  wx.showLoading({ title: message, mask: true });
-};
-
-/** 隐藏加载中 */
-export const hideLoading = (): void => {
-  wx.hideLoading();
-};
-
 /** 确认弹窗，返回 Promise<boolean>，true 表示用户点击了确定 */
 export const confirm = (message: string, title = '提示'): Promise<boolean> => {
   return new Promise((resolve) => {

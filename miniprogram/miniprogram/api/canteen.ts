@@ -28,10 +28,6 @@ export const getWeeklyMenu = (startDate: string): Promise<WeeklyMenu> =>
 /** 次日菜单（首页） */
 export const getNextDayMenu = (): Promise<NextDayMenu> => get<NextDayMenu>('/menus/next-day');
 
-/** 菜品列表 */
-export const getDishes = (keyword?: string): Promise<Dish[]> =>
-  get<Dish[]>('/dishes', { query: { keyword } });
-
 /** 预约 / 取消预约 */
 export const reserveMeal = (menuId: number, action: 'book' | 'cancel'): Promise<void> =>
   post<void>('/reservations', { menuId, action });
@@ -61,14 +57,6 @@ export const getMyFeedbacks = (): Promise<Feedback[]> => get<Feedback[]>('/feedb
 export const submitRating = (menuId: number, rating: number, reason?: string): Promise<void> =>
   post<void>('/ratings', { menuId, rating, reason });
 
-/** 可评价餐次 */
-export interface RateableMeal {
-  menuId: number;
-  date: string;
-  mealType: string;
-}
-export const getRateableMeals = (): Promise<RateableMeal[]> => get<RateableMeal[]>('/ratings/available');
-
 /** 评价总览中的某一餐 */
 export interface RatingMeal {
   menuId: number;
@@ -89,21 +77,6 @@ export interface RatingDay {
 /** 最近 N 天的评价总览 */
 export const getRatingsOverview = (days = 7): Promise<RatingDay[]> =>
   get<RatingDay[]>('/ratings/overview', { query: { days } });
-
-/** 后台评价统计（厨师/管理员） */
-export interface RatingStat {
-  menuId: number;
-  date: string;
-  mealType: string;
-  dishes: string[];
-  ratingCount: number;
-  averageRating: number | null;
-  lowScoreCount: number;
-  reasons: { rating: number; reason: string }[];
-}
-
-export const getRatingStats = (startDate: string): Promise<RatingStat[]> =>
-  get<RatingStat[]>('/ratings/stats', { query: { startDate } });
 
 /** 提交某一周的菜品投票（按周覆盖，同一道菜一周只计一票） */
 export const submitVotes = (startDate: string, dishIds: number[]): Promise<void> =>
@@ -137,7 +110,3 @@ export const submitWish = (dishName: string, reason?: string): Promise<void> =>
 
 /** 我的心愿 */
 export const getMyWishes = (): Promise<Wish[]> => get<Wish[]>('/wishes/mine');
-
-/** 更新口味偏好 */
-export const updateTaste = (preference: string[], taboo: string[]): Promise<void> =>
-  put<void>('/users/me/taste', { preference, taboo });

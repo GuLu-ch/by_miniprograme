@@ -50,7 +50,7 @@ def set_daily(
     user: User = Depends(require_roles(UserRole.CHEF, UserRole.ADMIN)),
     db: Session = Depends(get_db),
 ) -> dict:
-    menu_service.set_daily_menu(db, user, payload.date, payload.meal_type, payload.dish_ids)
+    menu_service.set_daily_menu(db, payload.date, payload.meal_type, payload.dish_ids)
     logger.info(
         '设置菜单 date=%s meal=%s dishes=%s operator=%s',
         payload.date.isoformat(),

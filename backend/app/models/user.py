@@ -52,10 +52,6 @@ class User(Base):
 
     departments = relationship('Department', secondary=user_departments, lazy='selectin')
 
-    def department_names(self) -> list[str]:
-        """部门名称列表"""
-        return [item.name for item in self.departments]
-
 
 class TastePreference(Base):
     """口味偏好（一人一条，标签以逗号分隔存储）"""

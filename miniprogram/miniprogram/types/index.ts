@@ -29,10 +29,6 @@ export type FeedbackStatus = 'pending' | 'read' | 'resolved';
 /** 心愿菜单状态 */
 export type WishStatus = 'pending' | 'read' | 'adopted' | 'rejected';
 
-/** 时间段 */
-/** 时间段（已改为开始/结束小时，保留类型供其他模块使用） */
-export type TimeSlot = 'morning' | 'afternoon' | 'evening';
-
 // ===== 实体 =====
 
 /** 部门 */
@@ -57,7 +53,6 @@ export interface Dish {
   id: number;
   name: string;
   category: string | null;
-  imageUrl: string | null;
 }
 
 /** 某餐次菜单及预约状态（用于周菜单与次日菜单） */
@@ -153,27 +148,10 @@ export interface QuarterlyTask {
   endDate: string;
 }
 
-/** 证书 */
-export interface Certificate {
-  id: number;
-  certificateName: string;
-  imageUrls: string[];
-  issuedDate: string | null;
-  issuer: string | null;
-  status: ReviewStatus;
-  rejectReason: string | null;
-}
-
 /** 口味偏好 */
 export interface TastePreference {
   preference: string[];
   taboo: string[];
-}
-
-/** 分页响应 */
-export interface PageResult<T> {
-  total: number;
-  list: T[];
 }
 
 /**

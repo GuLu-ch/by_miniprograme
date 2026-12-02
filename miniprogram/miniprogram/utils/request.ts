@@ -111,10 +111,6 @@ export const post = <T>(url: string, data?: unknown, options?: RequestOptions): 
 /** PUT 请求 */
 export const put = <T>(url: string, data?: unknown, options?: RequestOptions): Promise<T> => request<T>('PUT', url, data, options);
 
-/** DELETE 请求 */
-export const del = <T>(url: string, options?: RequestOptions): Promise<T> => request<T>('DELETE', url, undefined, options);
-
-/** 上传文件（图片） */
 /** 上传文件（图片）；401 时与普通请求一致跳转登录页 */
 export const upload = <T>(filePath: string): Promise<T> => {
   return new Promise((resolve, reject) => {

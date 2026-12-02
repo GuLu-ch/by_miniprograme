@@ -21,14 +21,6 @@ from app.utils.date_utils import monday_of
 router = APIRouter(prefix='/ratings', tags=['餐次评价'])
 
 
-@router.get('/available', summary='可评价的餐次')
-def available(
-    user: User = Depends(require_roles(UserRole.STAFF)),
-    db: Session = Depends(get_db),
-) -> dict:
-    return ok([dump(item) for item in rating_service.available(db, user)])
-
-
 @router.get('/overview', summary='最近 N 天评价总览')
 def overview(
     days: int = Query(default=7, ge=1, le=30),

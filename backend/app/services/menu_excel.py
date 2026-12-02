@@ -317,7 +317,7 @@ def import_week(db: Session, user: User, monday: date, content: bytes) -> dict[s
         if menu:
             updated += 1
         else:
-            menu = MealMenu(menu_date=day, meal_type=meal_type, created_by=user.id)
+            menu = MealMenu(menu_date=day, meal_type=meal_type)
             db.add(menu)
             db.flush()
             created += 1

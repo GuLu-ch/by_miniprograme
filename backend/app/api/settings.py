@@ -17,20 +17,10 @@ from app.services import settings_service
 
 router = APIRouter(prefix='/settings', tags=['系统设置'])
 
-# 员工可见的设置项
-STAFF_VISIBLE_KEYS = {
-    'reservation_deadline_time',
-    'meal_time_breakfast',
-    'meal_time_lunch',
-    'meal_time_dinner',
-}
-
 
 @router.get('', summary='读取设置')
-def get_settings(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
+def get_settings(_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
     rows = settings_service.list_settings(db)
-    if user.role not in (UserRole.ADMIN, UserRole.CHEF):
-        rows = [row for row in rows if row.key in STAFF_VISIBLE_KEYS]
     return ok([dump(SettingIn(key=row.key, value=row.value)) for row in rows])
 
 

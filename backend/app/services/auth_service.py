@@ -13,10 +13,10 @@ from sqlalchemy import update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import ApiException, bad_request, forbidden, not_found
-from app.core.security import create_token, decode_token_details, hash_password, verify_password
+from app.core.exceptions import ApiException, bad_request, forbidden
+from app.core.security import create_token, hash_password, verify_password
 from app.models.enums import UserRole
-from app.models.user import Department, User
+from app.models.user import User
 from app.schemas.auth import DepartmentOut, LoginOut, UserOut
 from app.utils.privacy import mask_phone
 from app.utils.wechat import code_to_openid
@@ -39,14 +39,6 @@ def to_user_out(user: User) -> UserOut:
         avatar_url=user.avatar_url or '',
         departments=[DepartmentOut(id=d.id, name=d.name) for d in user.departments],
     )
-
-
-def get_user_or_404(db: Session, user_id: int) -> User:
-    """按 id 取用户"""
-    user = db.get(User, user_id)
-    if not user:
-        raise not_found('用户不存在')
-    return user
 
 
 def _cleanup_code_cache() -> None:
@@ -152,28 +144,3 @@ def change_password(db: Session, user: User, old_password: str, new_password: st
     user.token_version = int(user.token_version or 0) + 1
     db.commit()
     logger.info('修改密码 user_id=%s', user.id)
-
-
-def ensure_admin(db: Session, user: User) -> None:
-    """校验管理员权限（供 service 内部使用）"""
-    if user.role != UserRole.ADMIN:
-        raise forbidden('需要管理员权限')
-
-
-def assign_departments(db: Session, user: User, department_ids: list[int]) -> None:
-    """设置用户所属部门"""
-    departments = db.query(Department).filter(Department.id.in_(department_ids)).all() if department_ids else []
-    user.departments = departments
-    db.commit()
-
-
-def verify_token_user(db: Session, token: str) -> User | None:
-    """校验 token 并返回用户（供需要二次校验的场景使用）"""
-    details = decode_token_details(token)
-    if details is None:
-        return None
-    user_id, token_version = details
-    user = db.get(User, user_id)
-    if not user or not user.is_active or int(user.token_version or 0) != token_version:
-        return None
-    return user

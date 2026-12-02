@@ -13,7 +13,7 @@ export type CanteenMealType = keyof typeof MEAL_LABELS;
 export const MEAL_ORDER: CanteenMealType[] = ['breakfast', 'lunch', 'dinner'];
 
 /** 本地日期转 YYYY-MM-DD。 */
-export function toDateString(date: Date): string {
+function toDateString(date: Date): string {
   const year = date.getFullYear();
   const month = `${date.getMonth() + 1}`.padStart(2, '0');
   const day = `${date.getDate()}`.padStart(2, '0');
@@ -51,7 +51,7 @@ export function addDays(value: string, days: number): string {
 }
 
 /** 周一日期对应的周五日期。 */
-export function fridayOf(monday: string): string {
+function fridayOf(monday: string): string {
   return addDays(monday, 4);
 }
 

@@ -5,13 +5,11 @@ export interface Dish {
   id: number;
   name: string;
   category: string | null;
-  imageUrl: string | null;
 }
 
 export interface DishPayload {
   name: string;
   category?: string | null;
-  imageUrl?: string | null;
 }
 
 /** 餐次 */

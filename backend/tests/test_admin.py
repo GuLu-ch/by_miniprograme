@@ -1,6 +1,6 @@
 """
 test_admin.py —— 后台管理接口测试
-覆盖：用户 CRUD、部门 CRUD、菜品 CRUD、菜单 Excel 导入导出、就餐统计。
+覆盖：用户 CRUD、部门 CRUD、菜品新增/修改、菜单 Excel 导入导出、就餐统计。
 """
 
 from datetime import date, timedelta
@@ -313,7 +313,7 @@ def test_department_crud_and_delete_guard() -> None:
 
 # ===== 菜品管理 =====
 
-def test_dish_crud_and_guard() -> None:
+def test_dish_create_and_update() -> None:
     with _client() as client:
         admin = _admin(client)
 
@@ -323,13 +323,11 @@ def test_dish_crud_and_guard() -> None:
 
         assert client.post('/api/dishes', json={'name': '测试菜'}, headers=admin).json()['code'] == 2001
         assert client.put(f'/api/dishes/{dish_id}', json={'name': '测试菜改', 'category': '素菜'}, headers=admin).json()['code'] == 0
-        assert client.delete(f'/api/dishes/{dish_id}', headers=admin).json()['code'] == 0
 
-        # 已被菜单引用的菜品不可删除
         dishes = client.get('/api/dishes', headers=admin).json()['data']
-        used = next(item for item in dishes if item['name'] == '红烧肉')
-        blocked = client.delete(f"/api/dishes/{used['id']}", headers=admin).json()
-        assert blocked['code'] == 2001
+        updated = next(item for item in dishes if item['id'] == dish_id)
+        assert updated['name'] == '测试菜改'
+        assert updated['category'] == '素菜'
 
 
 # ===== 菜单 Excel =====

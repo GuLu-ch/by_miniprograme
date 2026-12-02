@@ -1,6 +1,6 @@
 """
 canteen.py —— 食堂模块模型
-菜品库、每日餐次菜单、菜单明细、预约、反馈、评价、投票、心愿菜单。
+菜品、每日餐次菜单、菜单明细、预约、反馈、评价、投票、心愿菜单。
 """
 
 from sqlalchemy import Column, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
@@ -12,7 +12,7 @@ from app.utils.date_utils import now_cn
 
 
 class Dish(Base):
-    """菜品库"""
+    """菜品"""
 
     __tablename__ = 'dishes'
 
@@ -20,7 +20,6 @@ class Dish(Base):
     name = Column(String(100), unique=True, nullable=False)
     # 荤 / 素 / 汤 / 主食 / 小吃
     category = Column(String(30))
-    image_url = Column(String(500))
     created_at = Column(DateTime, nullable=False, default=now_cn)
 
 
@@ -33,7 +32,6 @@ class MealMenu(Base):
     id = Column(Integer, primary_key=True)
     menu_date = Column(Date, nullable=False, index=True)
     meal_type = Column(String(10), nullable=False)
-    created_by = Column(Integer, ForeignKey('users.id'))
     created_at = Column(DateTime, nullable=False, default=now_cn)
     updated_at = Column(DateTime, nullable=False, default=now_cn, onupdate=now_cn)
 
@@ -103,8 +101,6 @@ class DishVote(Base):
     id = Column(Integer, primary_key=True)
     user_id = Column(Integer, ForeignKey('users.id'), nullable=False)
     dish_id = Column(Integer, ForeignKey('dishes.id'), nullable=False)
-    # 记录该周周一日期，对外统一通过 startDate 表示一周
-    vote_date = Column(Date, nullable=False, index=True)
     # ISO 周标识，如 2026-W49（唯一约束与统计依据）
     week_key = Column(String(10), nullable=False, index=True)
     created_at = Column(DateTime, nullable=False, default=now_cn)

@@ -94,7 +94,7 @@ def _checkin_out(checkin: TaskCheckin, user_name: str | None = None) -> TaskChec
         task_id=checkin.quarterly_task_id,
         task_title=checkin.task.title if checkin.task else '',
         task_type=checkin.task.task_type if checkin.task else '',
-        image_urls=load_images(checkin.image_urls, checkin.image_url),
+        image_urls=load_images(checkin.image_urls),
         remark=checkin.remark,
         status=checkin.status,
         reject_reason=checkin.reject_reason,
@@ -121,7 +121,6 @@ def create_checkin(db: Session, user: User, payload: TaskCheckinIn) -> None:
         TaskCheckin(
             user_id=user.id,
             quarterly_task_id=task.id,
-            image_url=payload.image_urls[0],
             image_urls=dump_images(payload.image_urls),
             remark=payload.remark,
             status=ReviewStatus.PENDING,

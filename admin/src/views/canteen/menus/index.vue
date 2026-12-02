@@ -221,13 +221,12 @@ async function saveMenu(): Promise<void> {
       let dish = dishes.value.find((item) => item.name === name);
       if (!dish) {
         const created = await createDish({ name, category });
-        dish = { id: created.id, name, category, imageUrl: null };
+        dish = { id: created.id, name, category };
         dishes.value.push(dish);
       } else if ((dish.category || '其他') !== category) {
         await updateDish(dish.id, {
           name: dish.name,
-          category,
-          imageUrl: dish.imageUrl
+          category
         });
         dish.category = category;
       }

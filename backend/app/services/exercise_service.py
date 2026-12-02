@@ -156,7 +156,7 @@ def _checkin_out(
         end_hour=checkin.end_hour,
         calories=checkin.calories,
         distance_km=round(checkin.distance_km / 10, 1) if checkin.distance_km is not None else None,
-        image_urls=load_images(checkin.image_urls, checkin.image_url),
+        image_urls=load_images(checkin.image_urls),
         status=checkin.status,
         reject_reason=checkin.reject_reason,
         task_title=task_title,
@@ -203,7 +203,6 @@ def create_checkin(db: Session, user: User, payload: ExerciseCheckinIn) -> int:
         calories=payload.calories,
         # 公里数 ×10 存整数
         distance_km=int(round(payload.distance_km * 10)) if payload.distance_km is not None else None,
-        image_url=payload.image_urls[0],
         image_urls=dump_images(payload.image_urls),
         status=ReviewStatus.PENDING,
     )

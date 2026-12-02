@@ -16,7 +16,7 @@ from app.models.canteen import Dish, DishVote, MealMenu
 from app.models.user import User
 from app.schemas.canteen import DishOut, VoteBoardDayOut, VoteBoardMealOut, VoteRecordOut
 from app.services import menu_service
-from app.utils.date_utils import monday_of, week_key_of
+from app.utils.date_utils import monday_from_week_key, monday_of, week_key_of
 
 MEAL_ORDER = ('breakfast', 'lunch', 'dinner')
 
@@ -38,13 +38,11 @@ def _votable_dish_ids(db: Session, monday: date) -> set[int]:
 
 def board(db: Session, user: User, monday: date) -> list[VoteBoardDayOut]:
     """投票面板：本周每天的餐次、菜品、是否已就餐、已投菜品"""
-    week_end = monday + timedelta(days=4)
     votes = (
         db.query(DishVote)
         .filter(
             DishVote.user_id == user.id,
-            DishVote.vote_date >= monday,
-            DishVote.vote_date <= week_end,
+            DishVote.week_key == week_key_of(monday),
         )
         .all()
     )
@@ -71,7 +69,6 @@ def board(db: Session, user: User, monday: date) -> list[VoteBoardDayOut]:
                         id=item.dish.id,
                         name=item.dish.name,
                         category=item.dish.category,
-                        image_url=item.dish.image_url,
                     )
                     for item in sorted(menu.items, key=lambda item: item.sort_order)
                 ],
@@ -101,7 +98,7 @@ def submit(db: Session, user: User, monday: date, dish_ids: list[int]) -> None:
             raise bad_request(2001, '所选菜品尚未就餐，暂不可投票')
 
     week_key = week_key_of(monday)
-    # 按周整体覆盖，周末前可随时修改；vote_date 固定存周一
+    # 按周整体覆盖，周末前可随时修改
     db.query(DishVote).filter(
         DishVote.user_id == user.id,
         DishVote.week_key == week_key,
@@ -111,7 +108,6 @@ def submit(db: Session, user: User, monday: date, dish_ids: list[int]) -> None:
             DishVote(
                 user_id=user.id,
                 dish_id=dish_id,
-                vote_date=monday,
                 week_key=week_key,
             )
         )
@@ -132,14 +128,14 @@ def mine(db: Session, user: User, start_date: date | None = None) -> list[VoteRe
     if start_date:
         week_key = week_key_of(monday_of(start_date))
         query = query.filter(DishVote.week_key == week_key)
-    rows = query.order_by(DishVote.vote_date.desc(), DishVote.id).all()
+    rows = query.order_by(DishVote.week_key.desc(), DishVote.id).all()
 
     grouped: dict[str, dict] = {}
     for vote, dish_name in rows:
         key = vote.week_key
         item = grouped.setdefault(
             key,
-            {'week_start': monday_of(vote.vote_date), 'ids': [], 'names': []},
+            {'week_start': monday_from_week_key(key), 'ids': [], 'names': []},
         )
         item['ids'].append(vote.dish_id)
         item['names'].append(dish_name)
@@ -157,11 +153,10 @@ def mine(db: Session, user: User, start_date: date | None = None) -> list[VoteRe
 def stats(db: Session, start_date: date) -> list[dict]:
     """当周投票统计（后台），按起始日期确定一周"""
     monday = monday_of(start_date)
-    week_end = monday + timedelta(days=4)
     rows = (
         db.query(Dish.id, Dish.name, DishVote.id)
         .join(DishVote, DishVote.dish_id == Dish.id)
-        .filter(DishVote.vote_date >= monday, DishVote.vote_date <= week_end)
+        .filter(DishVote.week_key == week_key_of(monday))
         .all()
     )
     counter: dict[int, dict] = {}
