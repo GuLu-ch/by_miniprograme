@@ -1,6 +1,9 @@
 # 参考源码（只读，不纳入业务仓库）
 /tmp/
 
+# TypeScript 增量构建信息
+*.tsbuildinfo
+
 # 本地运行配置与敏感信息
 .env
 **/.env
