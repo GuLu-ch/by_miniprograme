@@ -37,6 +37,6 @@
 
   <view class="login__tips reveal" style="animation-delay: 260ms">
     <van-icon name="info-o" size="14px" color="#969799" />
-    <text class="login__tips-text">首次登录将绑定当前微信，之后可直接进入</text>
+    <text class="login__tips-text">首次登录将绑定当前微信，一个微信仅可绑定一个账号</text>
   </view>
 </view>

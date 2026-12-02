@@ -18,7 +18,7 @@ import type { DetailEvent } from '../../../types/index';
 const LOGIN_ERROR_MESSAGES: Record<number, string> = {
   2002: '该手机号未登记，请联系管理员',
   2003: '该手机号已绑定其他微信，请用绑定的微信登录',
-  2004: '当前微信已绑定其他手机号，请更换微信或手机号',
+  2004: '当前微信已绑定其他账号，请更换微信或联系管理员解绑',
 };
 
 Page({
