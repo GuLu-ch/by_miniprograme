@@ -7,23 +7,43 @@ import {
   NSpin,
   NStatistic,
   NTabPane,
-  NTabs,
-  NTag
+  NTabs
 } from 'naive-ui';
 import CanteenWeekPicker from '@/components/canteen-week-picker/index.vue';
 import PageHeader from '@/components/page-header/index.vue';
 import { fetchRatingStats, fetchVoteStats } from '@/service/api/canteen';
-import type { RatingStat, VoteStat } from '@/service/api/canteen';
+import type { CanteenMealType, RatingStat, VoteStat } from '@/service/api/canteen';
 import {
   currentMonday,
-  formatMonthDay,
+  formatFullDate,
   MEAL_LABELS,
-  MEAL_ORDER
+  MEAL_ORDER,
+  parseDate,
+  WEEKDAY_LABELS
 } from '@/utils/date';
 
 defineOptions({
   name: 'CanteenReviewsPage'
 });
+
+interface DayRatingMeal {
+  mealType: CanteenMealType;
+  stat: RatingStat | null;
+}
+
+interface DayRatingGroup {
+  date: string;
+  weekday: string;
+  total: number;
+  average: number | null;
+  meals: DayRatingMeal[];
+}
+
+const MEAL_DOTS: Record<CanteenMealType, string> = {
+  breakfast: 'amber',
+  lunch: 'green',
+  dinner: 'violet'
+};
 
 const weekStart = ref(currentMonday());
 const activeTab = ref<'ratings' | 'votes'>('ratings');
@@ -31,14 +51,43 @@ const ratings = ref<RatingStat[]>([]);
 const votes = ref<VoteStat[]>([]);
 const loading = ref(false);
 
-const sortedRatings = computed(() =>
-  ratings.value
-    .filter((item) => item.ratingCount > 0)
-    .sort((a, b) => {
-      if (a.date !== b.date) return a.date.localeCompare(b.date);
-      return MEAL_ORDER.indexOf(a.mealType) - MEAL_ORDER.indexOf(b.mealType);
+/** 一天一张卡片，卡片内固定展示早餐 / 午餐 / 晚餐。 */
+const ratingDays = computed<DayRatingGroup[]>(() => {
+  const grouped = new Map<string, RatingStat[]>();
+  ratings.value.forEach((item) => {
+    const list = grouped.get(item.date) ?? [];
+    list.push(item);
+    grouped.set(item.date, list);
+  });
+
+  return [...grouped.entries()]
+    .map(([date, items]) => {
+      const rated = items.filter((item) => item.ratingCount > 0);
+      if (!rated.length) return null;
+
+      let sum = 0;
+      let count = 0;
+      rated.forEach((item) => {
+        if (item.averageRating === null) return;
+        sum += item.averageRating * item.ratingCount;
+        count += item.ratingCount;
+      });
+
+      const weekdayIndex = (parseDate(date).getDay() + 6) % 7;
+      return {
+        date,
+        weekday: WEEKDAY_LABELS[weekdayIndex] ?? '—',
+        total: count,
+        average: count ? sum / count : null,
+        meals: MEAL_ORDER.map((mealType) => ({
+          mealType,
+          stat: items.find((item) => item.mealType === mealType) ?? null
+        }))
+      };
     })
-);
+    .filter((item): item is DayRatingGroup => item !== null)
+    .sort((a, b) => a.date.localeCompare(b.date));
+});
 
 const ratingTotal = computed(() =>
   ratings.value.reduce((total, item) => total + item.ratingCount, 0)
@@ -123,36 +172,64 @@ onMounted(loadData);
       <NCard :bordered="false" class="card-wrapper tabs-card">
         <NTabs v-model:value="activeTab" type="line" animated>
           <NTabPane name="ratings" :tab="`餐次评价（${ratingTotal}）`">
-            <div v-if="sortedRatings.length" class="rating-list">
-              <article v-for="item in sortedRatings" :key="item.menuId" class="rating-card">
-                <header class="rating-card__head">
-                  <div class="rating-card__title">
-                    <strong>{{ formatMonthDay(item.date) }} · {{ MEAL_LABELS[item.mealType] }}</strong>
-                    <span>{{ item.dishes.join('、') || '暂无菜品' }}</span>
+            <div v-if="ratingDays.length" class="rating-day-list">
+              <article v-for="day in ratingDays" :key="day.date" class="rating-day-card">
+                <header class="rating-day-head">
+                  <div class="rating-day-title">
+                    <strong>{{ formatFullDate(day.date) }}</strong>
+                    <span>{{ day.weekday }} · 当天 {{ day.total }} 条评价</span>
                   </div>
-                  <div v-if="item.ratingCount" class="rating-card__score">
-                    <NRate
-                      :value="item.averageRating ?? 0"
-                      readonly
-                      allow-half
-                      size="small"
-                    />
-                    <strong>{{ item.averageRating?.toFixed(1) }}</strong>
-                    <span>{{ item.ratingCount }} 人评价</span>
+                  <div class="rating-day-score">
+                    <NRate :value="day.average ?? 0" readonly allow-half size="small" />
+                    <strong>{{ day.average?.toFixed(1) ?? '—' }}</strong>
                   </div>
-                  <NTag v-else size="small" :bordered="false">暂无评价</NTag>
                 </header>
 
-                <div v-if="item.lowScoreCount" class="rating-card__low">
-                  <span class="rating-card__low-label">低分 {{ item.lowScoreCount }} 条</span>
-                  <div class="rating-card__reasons">
-                    <span v-for="(reason, index) in item.reasons" :key="index" class="reason-tag">
-                      <strong>{{ reason.rating }} 星</strong>
-                      {{ reason.reason }}
-                    </span>
-                  </div>
+                <div class="meal-grid">
+                  <section
+                    v-for="meal in day.meals"
+                    :key="meal.mealType"
+                    class="meal-rating"
+                    :class="{ 'meal-rating--empty': !meal.stat || !meal.stat.ratingCount }"
+                  >
+                    <header class="meal-rating__head">
+                      <span class="meal-rating__name">
+                        <i class="meal-dot" :class="`meal-dot--${MEAL_DOTS[meal.mealType]}`"></i>
+                        {{ MEAL_LABELS[meal.mealType] }}
+                      </span>
+                      <span v-if="meal.stat?.ratingCount" class="meal-rating__score">
+                        {{ meal.stat.averageRating?.toFixed(1) }} 分 · {{ meal.stat.ratingCount }} 条
+                      </span>
+                      <span v-else class="meal-rating__none">暂无评价</span>
+                    </header>
+
+                    <div class="meal-rating__menu">
+                      <template v-if="meal.stat && meal.stat.dishes.length">
+                        <span v-for="dish in meal.stat.dishes" :key="dish" class="dish-chip">
+                          {{ dish }}
+                        </span>
+                      </template>
+                      <span v-else class="meal-rating__empty">当天这一餐没有菜单</span>
+                    </div>
+
+                    <div
+                      v-if="meal.stat && meal.stat.lowScoreCount && meal.stat.reasons.length"
+                      class="meal-rating__reasons"
+                    >
+                      <span
+                        v-for="(reason, index) in meal.stat.reasons"
+                        :key="index"
+                        class="reason-chip"
+                      >
+                        <strong>{{ reason.rating }} 星</strong>
+                        {{ reason.reason }}
+                      </span>
+                    </div>
+                    <p v-else-if="meal.stat?.ratingCount" class="meal-rating__ok">
+                      暂无低分评价
+                    </p>
+                  </section>
                 </div>
-                <p v-else-if="item.ratingCount" class="rating-card__ok">本周暂无低分评价</p>
               </article>
             </div>
             <NEmpty v-else description="本周暂无评价" class="empty-state" />
@@ -217,89 +294,161 @@ onMounted(loadData);
   padding: 0;
 }
 
-.rating-list {
+.rating-day-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
-.rating-card {
-  padding: 14px 16px;
+.rating-day-card {
+  padding: 16px;
   border: 1px solid var(--soy-border);
   border-radius: 6px;
   background: #fff;
 }
 
-.rating-card__head {
+.rating-day-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--soy-border);
 }
 
-.rating-card__title {
+.rating-day-title {
   display: flex;
   min-width: 0;
   flex-direction: column;
   gap: 4px;
 }
 
-.rating-card__title strong {
+.rating-day-title strong {
   color: var(--soy-text);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 600;
 }
 
-.rating-card__title span {
-  overflow: hidden;
+.rating-day-title span {
   color: var(--soy-text-muted);
   font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.rating-card__score {
+.rating-day-score {
   display: flex;
-  flex-shrink: 0;
   align-items: center;
   gap: 8px;
 }
 
-.rating-card__score strong {
+.rating-day-score strong {
   color: var(--soy-primary);
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
 }
 
-.rating-card__score span {
-  color: var(--soy-text-muted);
+.meal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.meal-rating {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #f0f2f5;
+  border-radius: 6px;
+  background: #fcfcfd;
+}
+
+.meal-rating--empty {
+  background: #fafafa;
+}
+
+.meal-rating__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.meal-rating__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--soy-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.meal-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.meal-dot--amber {
+  background: #f0a94c;
+}
+
+.meal-dot--green {
+  background: #34a06a;
+}
+
+.meal-dot--violet {
+  background: #7c74e8;
+}
+
+.meal-rating__score {
+  color: var(--soy-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.meal-rating__none {
+  color: #b6bfcb;
   font-size: 11.5px;
 }
 
-.rating-card__low {
+.meal-rating__menu {
+  display: flex;
+  min-height: 44px;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 5px;
+  padding: 8px;
+  border-radius: 6px;
+  background: #f7f9fc;
+}
+
+.dish-chip {
+  display: inline-flex;
+  align-items: baseline;
+  padding: 2px 7px;
+  border: 1px solid #e9eef5;
+  border-radius: 6px;
+  background: #fff;
+  color: #2b3441;
+  font-size: 11.5px;
+}
+
+.meal-rating__empty {
+  color: #b6bfcb;
+  font-size: 11.5px;
+}
+
+.meal-rating__reasons {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 12px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--soy-border);
+  gap: 5px;
 }
 
-.rating-card__low-label {
-  flex-shrink: 0;
-  color: #d03050;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.rating-card__reasons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.reason-tag {
+.reason-chip {
   padding: 3px 8px;
   border-radius: 4px;
   background: #fff3f3;
@@ -308,15 +457,15 @@ onMounted(loadData);
   line-height: 1.5;
 }
 
-.reason-tag strong {
+.reason-chip strong {
   margin-right: 4px;
   font-weight: 600;
 }
 
-.rating-card__ok {
-  margin: 10px 0 0;
+.meal-rating__ok {
+  margin: 0;
   color: #52c41a;
-  font-size: 12px;
+  font-size: 11.5px;
 }
 
 .vote-list {
@@ -401,6 +550,10 @@ onMounted(loadData);
   .summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .meal-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 700px) {
@@ -411,10 +564,6 @@ onMounted(loadData);
   .toolbar {
     align-items: flex-start;
     flex-direction: column;
-  }
-
-  .rating-card__title span {
-    white-space: normal;
   }
 }
 

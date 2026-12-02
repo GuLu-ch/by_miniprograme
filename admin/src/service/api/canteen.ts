@@ -1,4 +1,4 @@
-import { del, downloadFile, get, post, put } from '../request';
+import { downloadFile, get, post, put } from '../request';
 
 /** 菜品 */
 export interface Dish {
@@ -136,8 +136,6 @@ export const createDish = (payload: DishPayload): Promise<{ id: number }> =>
 
 export const updateDish = (id: number, payload: DishPayload): Promise<void> =>
   put<void>(`/dishes/${id}`, payload);
-
-export const deleteDish = (id: number): Promise<void> => del<void>(`/dishes/${id}`);
 
 // ===== 菜单 =====
 

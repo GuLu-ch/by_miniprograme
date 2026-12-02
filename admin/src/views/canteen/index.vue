@@ -23,15 +23,8 @@ interface CanteenModule {
 
 const MODULES: CanteenModule[] = [
   {
-    title: '菜品库',
-    desc: '维护菜品图片、名称与分类，作为排菜的基础数据。',
-    icon: 'dish',
-    routeName: 'canteen-dishes',
-    roles: ['admin', 'chef']
-  },
-  {
     title: '菜单管理',
-    desc: '按周安排早中晚餐，支持 Excel 导入导出。',
+    desc: '按周安排早中晚餐，直接在菜单里维护菜品并支持 Excel 导入导出。',
     icon: 'calendar',
     routeName: 'canteen-menus',
     roles: ['admin', 'chef']
@@ -63,13 +56,6 @@ const MODULES: CanteenModule[] = [
     icon: 'heart',
     routeName: 'canteen-wishes',
     roles: ['admin', 'chef']
-  },
-  {
-    title: '食堂设置',
-    desc: '配置预约截止时间、供餐时间与预约提醒。',
-    icon: 'settings',
-    routeName: 'canteen-settings',
-    roles: ['admin']
   }
 ];
 
@@ -120,7 +106,7 @@ onMounted(loadOverview);
         </span>
         <div>
           <h3>食堂运营中心</h3>
-          <p>当前查看 {{ weekText }}，可从这里进入菜品、菜单、统计与反馈管理。</p>
+          <p>当前查看 {{ weekText }}，可从这里进入菜单、统计、反馈与心愿管理。</p>
         </div>
       </div>
 
@@ -212,7 +198,7 @@ onMounted(loadOverview);
 
 .module-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 

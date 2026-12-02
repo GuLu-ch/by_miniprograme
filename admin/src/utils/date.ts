@@ -1,6 +1,6 @@
 /** 管理端日期工具：统一使用本地时区的 YYYY-MM-DD 字符串。 */
 
-export const WEEKDAY_LABELS = ['周一', '周二', '周三', '周四', '周五'] as const;
+export const WEEKDAY_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'] as const;
 
 export const MEAL_LABELS = {
   breakfast: '早餐',

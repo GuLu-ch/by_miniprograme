@@ -57,19 +57,11 @@ export const ADMIN_MENU: AdminMenuItem[] = [
         roles: ['admin', 'chef']
       },
       {
-        key: 'canteen-dishes',
-        routeName: 'canteen-dishes',
-        label: '菜品库',
-        icon: 'dish',
-        description: '维护菜品图片、名称与分类',
-        roles: ['admin', 'chef']
-      },
-      {
         key: 'canteen-menus',
         routeName: 'canteen-menus',
         label: '菜单管理',
         icon: 'calendar',
-        description: '按周排菜、导入导出 Excel',
+        description: '按周排菜、直接在菜单里维护菜品',
         roles: ['admin', 'chef']
       },
       {
@@ -103,16 +95,16 @@ export const ADMIN_MENU: AdminMenuItem[] = [
         icon: 'heart',
         description: '查看员工想吃并标记采纳',
         roles: ['admin', 'chef']
-      },
-      {
-        key: 'canteen-settings',
-        routeName: 'canteen-settings',
-        label: '食堂设置',
-        icon: 'settings',
-        description: '预约截止时间、供餐时间与提醒',
-        roles: ['admin']
       }
     ]
+  },
+  {
+    key: 'settings',
+    routeName: 'settings',
+    label: '总体设置',
+    icon: 'settings',
+    description: '预约规则、供餐时间与提醒配置',
+    roles: ['admin']
   }
 ];
 

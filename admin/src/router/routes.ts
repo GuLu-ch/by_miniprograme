@@ -40,12 +40,6 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: '食堂概览', requiresAuth: true, roles: ['admin', 'chef'] }
       },
       {
-        path: 'canteen/dishes',
-        name: 'canteen-dishes',
-        component: () => import('@/views/canteen/dishes/index.vue'),
-        meta: { title: '菜品库', requiresAuth: true, roles: ['admin', 'chef'] }
-      },
-      {
         path: 'canteen/menus',
         name: 'canteen-menus',
         component: () => import('@/views/canteen/menus/index.vue'),
@@ -76,10 +70,10 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: '心愿菜单', requiresAuth: true, roles: ['admin', 'chef'] }
       },
       {
-        path: 'canteen/settings',
-        name: 'canteen-settings',
-        component: () => import('@/views/canteen/settings/index.vue'),
-        meta: { title: '食堂设置', requiresAuth: true, roles: ['admin'] }
+        path: 'settings',
+        name: 'settings',
+        component: () => import('@/views/settings/index.vue'),
+        meta: { title: '总体设置', requiresAuth: true, roles: ['admin'] }
       }
     ]
   },
