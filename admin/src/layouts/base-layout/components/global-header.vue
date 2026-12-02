@@ -5,6 +5,7 @@ import { NBreadcrumb, NBreadcrumbItem, NButton, NDropdown } from 'naive-ui';
 import type { DropdownOption } from 'naive-ui';
 import AppIcon from '@/components/app-icon/index.vue';
 import { useFullscreen } from '@/hooks/use-fullscreen';
+import { findMenuPath } from '@/router/menu';
 import { useAuthStore } from '@/store/modules/auth';
 import type { UserRole } from '@/types/auth';
 
@@ -34,6 +35,10 @@ const authStore = useAuthStore();
 const { isFullscreen, toggleFullscreen } = useFullscreen();
 
 const pageTitle = computed(() => route.meta.title || '首页');
+const breadcrumbItems = computed(() => {
+  if (typeof route.name !== 'string' || route.name === 'home') return [];
+  return findMenuPath(route.name).filter((item) => item.label !== pageTitle.value);
+});
 const roleLabel = computed(() => {
   const role = authStore.userInfo?.role;
   return role ? ROLE_LABELS[role] : '管理员';
@@ -90,6 +95,10 @@ function handleUserMenu(key: string | number): void {
             <AppIcon name="home" :size="15" />
             <span>首页</span>
           </RouterLink>
+        </NBreadcrumbItem>
+        <NBreadcrumbItem v-for="item in breadcrumbItems" :key="item.key">
+          <RouterLink v-if="item.routeName" :to="{ name: item.routeName }">{{ item.label }}</RouterLink>
+          <span v-else>{{ item.label }}</span>
         </NBreadcrumbItem>
         <NBreadcrumbItem v-if="route.name !== 'home'">{{ pageTitle }}</NBreadcrumbItem>
       </NBreadcrumb>

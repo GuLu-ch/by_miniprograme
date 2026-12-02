@@ -37,7 +37,49 @@ export const routes: RouteRecordRaw[] = [
         path: 'canteen',
         name: 'canteen',
         component: () => import('@/views/canteen/index.vue'),
-        meta: { title: '食堂管理', requiresAuth: true, roles: ['admin', 'chef'] }
+        meta: { title: '食堂概览', requiresAuth: true, roles: ['admin', 'chef'] }
+      },
+      {
+        path: 'canteen/dishes',
+        name: 'canteen-dishes',
+        component: () => import('@/views/canteen/dishes/index.vue'),
+        meta: { title: '菜品库', requiresAuth: true, roles: ['admin', 'chef'] }
+      },
+      {
+        path: 'canteen/menus',
+        name: 'canteen-menus',
+        component: () => import('@/views/canteen/menus/index.vue'),
+        meta: { title: '菜单管理', requiresAuth: true, roles: ['admin', 'chef'] }
+      },
+      {
+        path: 'canteen/stats',
+        name: 'canteen-stats',
+        component: () => import('@/views/canteen/stats/index.vue'),
+        meta: { title: '就餐统计', requiresAuth: true, roles: ['admin', 'chef'] }
+      },
+      {
+        path: 'canteen/feedback',
+        name: 'canteen-feedback',
+        component: () => import('@/views/canteen/feedback/index.vue'),
+        meta: { title: '意见反馈', requiresAuth: true, roles: ['admin', 'chef'] }
+      },
+      {
+        path: 'canteen/reviews',
+        name: 'canteen-reviews',
+        component: () => import('@/views/canteen/reviews/index.vue'),
+        meta: { title: '评价与投票', requiresAuth: true, roles: ['admin', 'chef'] }
+      },
+      {
+        path: 'canteen/wishes',
+        name: 'canteen-wishes',
+        component: () => import('@/views/canteen/wishes/index.vue'),
+        meta: { title: '心愿菜单', requiresAuth: true, roles: ['admin', 'chef'] }
+      },
+      {
+        path: 'canteen/settings',
+        name: 'canteen-settings',
+        component: () => import('@/views/canteen/settings/index.vue'),
+        meta: { title: '食堂设置', requiresAuth: true, roles: ['admin'] }
       }
     ]
   },

@@ -4,6 +4,7 @@ wish_service.py —— 心愿菜单
 
 import logging
 
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import not_found
@@ -49,9 +50,27 @@ def mine(db: Session, user: User) -> list[WishOut]:
     ]
 
 
-def list_for_admin(db: Session, page: int, page_size: int) -> tuple[int, list[dict]]:
+def list_for_admin(
+    db: Session,
+    page: int,
+    page_size: int,
+    status: str | None = None,
+    keyword: str | None = None,
+) -> tuple[int, list[dict]]:
     """后台心愿菜单列表（含提交人姓名，便于查看）"""
-    query = db.query(WishMenu, User.name).join(User, WishMenu.user_id == User.id).order_by(WishMenu.created_at.desc())
+    query = db.query(WishMenu, User.name).join(User, WishMenu.user_id == User.id)
+    if status:
+        query = query.filter(WishMenu.status == status)
+    if keyword:
+        like = f'%{keyword.strip()}%'
+        query = query.filter(
+            or_(
+                WishMenu.dish_name.like(like),
+                WishMenu.reason.like(like),
+                User.name.like(like),
+            )
+        )
+    query = query.order_by(WishMenu.created_at.desc())
     total = query.count()
     rows = query.offset((page - 1) * page_size).limit(page_size).all()
     items = [

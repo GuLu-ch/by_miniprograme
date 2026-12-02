@@ -162,3 +162,25 @@ export const put = <T>(
 /** DELETE 快捷方法 */
 export const del = <T>(url: string, config?: Omit<AppRequestConfig, 'url' | 'method'>): Promise<T> =>
   request<T>({ ...config, url, method: 'DELETE' });
+
+/** 下载二进制文件（Excel 等），失败时统一提示。 */
+export async function downloadFile(
+  url: string,
+  config?: Omit<AppRequestConfig, 'url' | 'method' | 'responseType'>
+): Promise<Blob> {
+  try {
+    const response = await http.request<Blob>({
+      ...config,
+      url,
+      method: 'GET',
+      responseType: 'blob'
+    });
+    return response.data;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      triggerUnauthorized();
+    }
+    showError('文件下载失败，请稍后重试');
+    throw new ApiError(-1, '文件下载失败', axios.isAxiosError(error) ? error.response?.status : undefined);
+  }
+}

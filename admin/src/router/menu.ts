@@ -2,18 +2,22 @@ import type { UserRole } from '@/types/auth';
 
 /** 侧边栏菜单项 */
 export interface AdminMenuItem {
-  /** 对应路由 name */
-  routeName: string;
+  /** NMenu 使用的唯一 key */
+  key: string;
   label: string;
   icon: string;
   /** 菜单说明，工作台导航使用 */
   description: string;
+  /** 可跳转路由 name；分组节点仅用于面包屑跳转 */
+  routeName?: string;
   roles: UserRole[];
+  children?: AdminMenuItem[];
 }
 
-/** 全量菜单；实际展示时按当前角色过滤。 */
+/** 全量菜单；实际展示时按当前角色递归过滤。 */
 export const ADMIN_MENU: AdminMenuItem[] = [
   {
+    key: 'home',
     routeName: 'home',
     label: '首页',
     icon: 'home',
@@ -21,6 +25,7 @@ export const ADMIN_MENU: AdminMenuItem[] = [
     roles: ['admin', 'chef']
   },
   {
+    key: 'employees',
     routeName: 'employees',
     label: '员工管理',
     icon: 'users',
@@ -28,6 +33,7 @@ export const ADMIN_MENU: AdminMenuItem[] = [
     roles: ['admin']
   },
   {
+    key: 'departments',
     routeName: 'departments',
     label: '部门管理',
     icon: 'building',
@@ -35,10 +41,116 @@ export const ADMIN_MENU: AdminMenuItem[] = [
     roles: ['admin']
   },
   {
+    key: 'canteen-group',
     routeName: 'canteen',
     label: '食堂管理',
     icon: 'canteen',
-    description: '进入菜单、预约与评价工作区',
-    roles: ['admin', 'chef']
+    description: '菜品、菜单、预约与评价工作区',
+    roles: ['admin', 'chef'],
+    children: [
+      {
+        key: 'canteen',
+        routeName: 'canteen',
+        label: '食堂概览',
+        icon: 'canteen',
+        description: '食堂运营数据与功能入口',
+        roles: ['admin', 'chef']
+      },
+      {
+        key: 'canteen-dishes',
+        routeName: 'canteen-dishes',
+        label: '菜品库',
+        icon: 'dish',
+        description: '维护菜品图片、名称与分类',
+        roles: ['admin', 'chef']
+      },
+      {
+        key: 'canteen-menus',
+        routeName: 'canteen-menus',
+        label: '菜单管理',
+        icon: 'calendar',
+        description: '按周排菜、导入导出 Excel',
+        roles: ['admin', 'chef']
+      },
+      {
+        key: 'canteen-stats',
+        routeName: 'canteen-stats',
+        label: '就餐统计',
+        icon: 'stats',
+        description: '每周、每天各餐预约人数',
+        roles: ['admin', 'chef']
+      },
+      {
+        key: 'canteen-feedback',
+        routeName: 'canteen-feedback',
+        label: '意见反馈',
+        icon: 'message',
+        description: '查看匿名反馈并标记处理',
+        roles: ['admin', 'chef']
+      },
+      {
+        key: 'canteen-reviews',
+        routeName: 'canteen-reviews',
+        label: '评价与投票',
+        icon: 'star',
+        description: '餐次评分、低分原因与菜品投票',
+        roles: ['admin', 'chef']
+      },
+      {
+        key: 'canteen-wishes',
+        routeName: 'canteen-wishes',
+        label: '心愿菜单',
+        icon: 'heart',
+        description: '查看员工想吃并标记采纳',
+        roles: ['admin', 'chef']
+      },
+      {
+        key: 'canteen-settings',
+        routeName: 'canteen-settings',
+        label: '食堂设置',
+        icon: 'settings',
+        description: '预约截止时间、供餐时间与提醒',
+        roles: ['admin']
+      }
+    ]
   }
 ];
+
+/** 按角色递归过滤菜单，空分组自动隐藏。 */
+export function filterMenuByRole(items: AdminMenuItem[], role: UserRole): AdminMenuItem[] {
+  return items.reduce<AdminMenuItem[]>((result, item) => {
+    if (!item.roles.includes(role)) return result;
+
+    if (item.children?.length) {
+      const children = filterMenuByRole(item.children, role);
+      if (!children.length) return result;
+      result.push({ ...item, children });
+      return result;
+    }
+
+    result.push(item);
+    return result;
+  }, []);
+}
+
+/** 查找某路由在菜单树中的完整路径（含分组）。 */
+export function findMenuPath(routeName: string, items: AdminMenuItem[] = ADMIN_MENU): AdminMenuItem[] {
+  for (const item of items) {
+    if (item.routeName === routeName) {
+      return [item];
+    }
+    if (item.children?.length) {
+      const childPath = findMenuPath(routeName, item.children);
+      if (childPath.length) {
+        return [item, ...childPath];
+      }
+    }
+  }
+  return [];
+}
+
+/** 查找单个叶子菜单项，用于 tab 图标等。 */
+export function findMenuItem(routeName: string): AdminMenuItem | undefined {
+  const path = findMenuPath(routeName);
+  return path.length ? path[path.length - 1] : undefined;
+}

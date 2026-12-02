@@ -40,10 +40,12 @@ def my_wishes(
 def list_wishes(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, alias='pageSize', ge=1, le=100),
+    status: str | None = Query(default=None, pattern='^(pending|read|adopted|rejected)$'),
+    keyword: str | None = None,
     _user: User = Depends(require_roles(UserRole.CHEF, UserRole.ADMIN)),
     db: Session = Depends(get_db),
 ) -> dict:
-    total, items = wish_service.list_for_admin(db, page, page_size)
+    total, items = wish_service.list_for_admin(db, page, page_size, status, keyword)
     return ok({'total': total, 'list': items})
 
 

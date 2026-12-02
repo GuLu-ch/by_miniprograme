@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { NDrawer, NDrawerContent } from 'naive-ui';
 import { useMobile } from '@/hooks/use-mobile';
-import { ADMIN_MENU } from '@/router/menu';
+import { findMenuItem } from '@/router/menu';
 import GlobalFooter from './components/global-footer.vue';
 import GlobalHeader from './components/global-header.vue';
 import GlobalSider from './components/global-sider.vue';
@@ -37,7 +37,7 @@ function syncCurrentTab(): void {
   drawerOpen.value = false;
   if (typeof route.name !== 'string' || !route.meta.title || route.name === 'login') return;
 
-  const menuItem = ADMIN_MENU.find((item) => item.routeName === route.name);
+  const menuItem = findMenuItem(route.name);
   const nextTab: AppTab = {
     name: route.name,
     title: route.meta.title,

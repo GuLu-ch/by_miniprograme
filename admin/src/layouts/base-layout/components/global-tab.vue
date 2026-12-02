@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick, ref, watch } from 'vue';
 import { NButton } from 'naive-ui';
 import AppIcon from '@/components/app-icon/index.vue';
 import { useFullscreen } from '@/hooks/use-fullscreen';
@@ -11,7 +12,7 @@ interface Props {
   activeName: string;
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
 
 const emit = defineEmits<{
   select: [tab: AppTab];
@@ -20,17 +21,43 @@ const emit = defineEmits<{
 }>();
 
 const { isFullscreen, toggleFullscreen } = useFullscreen();
+const scrollRef = ref<HTMLElement | null>(null);
+
+/** 滚动标签栏，让当前激活标签保持可见（Soybean 同款行为）。 */
+async function scrollActiveTabIntoView(): Promise<void> {
+  await nextTick();
+  const container = scrollRef.value;
+  const target = container?.querySelector<HTMLElement>(
+    `[data-tab-name="${props.activeName}"]`
+  );
+  if (!container || !target) return;
+
+  const containerRect = container.getBoundingClientRect();
+  const targetRect = target.getBoundingClientRect();
+  const delta =
+    targetRect.left - containerRect.left - (containerRect.width - targetRect.width) / 2;
+  container.scrollBy({ left: delta, behavior: 'smooth' });
+}
+
+watch(
+  () => [props.activeName, props.tabs.length],
+  () => {
+    void scrollActiveTabIntoView();
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
   <div class="soy-tab">
-    <div class="soy-tab__scroll">
+    <div ref="scrollRef" class="soy-tab__scroll">
       <div class="soy-tab__list">
         <div
           v-for="tab in tabs"
           :key="tab.name"
           class="soy-tab__item"
           :class="{ 'soy-tab__item--active': tab.name === activeName }"
+          :data-tab-name="tab.name"
           role="tab"
           :aria-selected="tab.name === activeName"
           @click="emit('select', tab)"

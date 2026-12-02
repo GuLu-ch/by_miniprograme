@@ -209,6 +209,43 @@ def test_unbind_openid() -> None:
         assert client.get('/api/auth/me', headers=again).json()['code'] == 0
 
 
+def test_canteen_feedback_and_wish_filters() -> None:
+    """后台反馈/心愿支持状态与关键词筛选。"""
+    with _client() as client:
+        admin = _admin(client)
+        staff = _staff(client)
+
+        feedback_text = '筛选测试反馈-少放盐'
+        assert client.post('/api/feedback', json={'content': feedback_text}, headers=staff).json()['code'] == 0
+        pending = client.get(
+            '/api/feedback',
+            params={'status': 'pending', 'keyword': '筛选测试'},
+            headers=admin,
+        ).json()
+        assert pending['code'] == 0
+        assert pending['data']['total'] == 1
+        feedback_id = pending['data']['list'][0]['id']
+        assert 'user_id' not in pending['data']['list'][0]
+        assert client.put(f'/api/feedback/{feedback_id}', json={'status': 'resolved'}, headers=admin).json()['code'] == 0
+        resolved = client.get('/api/feedback', params={'status': 'resolved'}, headers=admin).json()
+        assert any(item['id'] == feedback_id for item in resolved['data']['list'])
+
+        wish_name = '筛选测试心愿菜'
+        assert client.post('/api/wishes', json={'dishName': wish_name, 'reason': '想吃'}, headers=staff).json()['code'] == 0
+        wishes = client.get(
+            '/api/wishes',
+            params={'status': 'pending', 'keyword': '筛选测试'},
+            headers=admin,
+        ).json()
+        assert wishes['code'] == 0
+        assert wishes['data']['total'] == 1
+        wish_id = wishes['data']['list'][0]['id']
+        assert wishes['data']['list'][0]['userName'] == '张三'
+        assert client.put(f'/api/wishes/{wish_id}', json={'status': 'adopted'}, headers=admin).json()['code'] == 0
+        adopted = client.get('/api/wishes', params={'status': 'adopted'}, headers=admin).json()
+        assert any(item['id'] == wish_id for item in adopted['data']['list'])
+
+
 def test_wechat_binding_is_one_to_one() -> None:
     """一个微信只能绑定一个账号，一个账号也只能绑定一个微信。"""
     with _client() as client:

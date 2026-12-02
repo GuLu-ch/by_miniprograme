@@ -37,9 +37,20 @@ def mine(db: Session, user: User) -> list[FeedbackOut]:
     ]
 
 
-def list_for_admin(db: Session, page: int, page_size: int) -> tuple[int, list[FeedbackOut]]:
+def list_for_admin(
+    db: Session,
+    page: int,
+    page_size: int,
+    status: str | None = None,
+    keyword: str | None = None,
+) -> tuple[int, list[FeedbackOut]]:
     """后台反馈列表（不包含 user_id / 姓名 / 手机号）"""
-    query = db.query(CanteenFeedback).order_by(CanteenFeedback.created_at.desc())
+    query = db.query(CanteenFeedback)
+    if status:
+        query = query.filter(CanteenFeedback.status == status)
+    if keyword:
+        query = query.filter(CanteenFeedback.content.like(f'%{keyword.strip()}%'))
+    query = query.order_by(CanteenFeedback.created_at.desc())
     total = query.count()
     rows = query.offset((page - 1) * page_size).limit(page_size).all()
     return total, [
