@@ -487,11 +487,6 @@ function getActionOptions(user: AdminUser): DropdownOption[] {
   ];
 }
 
-/** 日期只展示到天，详情中展示完整时间。 */
-function formatDate(value?: string): string {
-  return value ? value.slice(0, 10) : '—';
-}
-
 const columns: DataTableColumns<AdminUser> = [
   {
     title: '员工',
@@ -580,12 +575,6 @@ const columns: DataTableColumns<AdminUser> = [
         { bordered: false, size: 'small', type: row.isActive ? 'success' : 'error' },
         { default: () => (row.isActive ? '正常' : '已停用') }
       )
-  },
-  {
-    title: '加入时间',
-    key: 'createdAt',
-    width: 116,
-    render: (row) => h('span', { class: 'cell-date' }, formatDate(row.createdAt))
   },
   {
     title: '操作',
@@ -718,7 +707,7 @@ onMounted(async () => {
         :data="users"
         :loading="loading"
         :row-key="(row: AdminUser) => row.id"
-        :scroll-x="1040"
+        :scroll-x="900"
         :bordered="false"
       />
 
@@ -774,11 +763,6 @@ onMounted(async () => {
               <span :class="user.openidBound ? 'cell-bound' : 'cell-muted'">
                 {{ user.openidBound ? '已绑定' : '未绑定' }}
               </span>
-            </div>
-
-            <div class="employee-card__meta">
-              <span>加入时间</span>
-              <span class="cell-date">{{ formatDate(user.createdAt) }}</span>
             </div>
 
             <div class="employee-card__actions">
@@ -921,14 +905,6 @@ onMounted(async () => {
                 {{ editingUser.openidBound ? '已绑定' : '未绑定' }}
               </strong>
             </div>
-            <div class="account-meta__item">
-              <span>加入时间</span>
-              <strong>{{ editingUser.createdAt }}</strong>
-            </div>
-            <div class="account-meta__item">
-              <span>最近更新</span>
-              <strong>{{ editingUser.updatedAt }}</strong>
-            </div>
           </div>
         </div>
       </NForm>
@@ -1040,14 +1016,6 @@ onMounted(async () => {
                 {{ detailUser.openidBound ? '已绑定' : '未绑定' }}
               </strong>
             </div>
-            <div class="detail-row">
-              <span>加入时间</span>
-              <strong>{{ detailUser.createdAt }}</strong>
-            </div>
-            <div class="detail-row">
-              <span>最近更新</span>
-              <strong>{{ detailUser.updatedAt }}</strong>
-            </div>
           </div>
 
           <div class="detail-section">
@@ -1155,11 +1123,6 @@ onMounted(async () => {
 
 :deep(.gender-cell__dot--female) {
   background: #eb2f96;
-}
-
-:deep(.cell-date) {
-  color: var(--soy-text-muted);
-  font-size: 12px;
 }
 
 .list-card__header {
