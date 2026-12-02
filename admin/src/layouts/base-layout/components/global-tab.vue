@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue';
-import { NButton } from 'naive-ui';
 import AppIcon from '@/components/app-icon/index.vue';
-import { useFullscreen } from '@/hooks/use-fullscreen';
 import type { AppTab } from '../types';
 
 interface Props {
@@ -17,10 +15,8 @@ const props = defineProps<Props>();
 const emit = defineEmits<{
   select: [tab: AppTab];
   close: [name: string];
-  reload: [];
 }>();
 
-const { isFullscreen, toggleFullscreen } = useFullscreen();
 const scrollRef = ref<HTMLElement | null>(null);
 
 /** 滚动标签栏，让当前激活标签保持可见（Soybean 同款行为）。 */
@@ -75,21 +71,6 @@ watch(
           </button>
         </div>
       </div>
-    </div>
-
-    <div class="soy-tab__actions">
-      <NButton quaternary circle class="tab-icon-btn" title="刷新当前页" @click="emit('reload')">
-        <AppIcon name="refresh" :size="16" />
-      </NButton>
-      <NButton
-        quaternary
-        circle
-        class="tab-icon-btn"
-        :title="isFullscreen ? '退出全屏' : '全屏显示'"
-        @click="toggleFullscreen"
-      >
-        <AppIcon name="fullscreen" :size="16" />
-      </NButton>
     </div>
   </div>
 </template>
@@ -217,20 +198,5 @@ watch(
   background: var(--soy-primary);
   color: #fff;
   opacity: 1;
-}
-
-.soy-tab__actions {
-  display: flex;
-  height: 100%;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 2px;
-  padding: 0 8px;
-}
-
-.tab-icon-btn {
-  width: 32px;
-  height: 32px;
-  color: var(--soy-text-secondary);
 }
 </style>

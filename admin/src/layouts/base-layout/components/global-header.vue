@@ -20,6 +20,7 @@ defineProps<Props>();
 
 const emit = defineEmits<{
   'toggle-sider': [];
+  refresh: [];
 }>();
 
 const ROLE_LABELS: Record<UserRole, string> = {
@@ -93,6 +94,10 @@ function handleLogout(): void {
     </div>
 
     <div class="soy-header__right">
+      <NButton quaternary circle class="header-icon-btn" title="刷新页面" @click="emit('refresh')">
+        <AppIcon name="refresh" :size="17" />
+      </NButton>
+
       <NButton
         quaternary
         circle
