@@ -6,30 +6,39 @@ export interface AdminMenuItem {
   routeName: string;
   label: string;
   icon: string;
+  /** 菜单说明，工作台导航使用 */
+  description: string;
   roles: UserRole[];
 }
 
-/** 侧边栏分组 */
-export interface AdminMenuSection {
-  title: string;
-  items: AdminMenuItem[];
-}
-
 /** 全量菜单；实际展示时按当前角色过滤。 */
-export const ADMIN_MENU: AdminMenuSection[] = [
+export const ADMIN_MENU: AdminMenuItem[] = [
   {
-    title: '工作台',
-    items: [{ routeName: 'home', label: '首页', icon: 'home', roles: ['admin', 'chef'] }]
+    routeName: 'home',
+    label: '首页',
+    icon: 'home',
+    description: '查看工作台概览与快捷入口',
+    roles: ['admin', 'chef']
   },
   {
-    title: '组织管理',
-    items: [
-      { routeName: 'employees', label: '员工管理', icon: 'users', roles: ['admin'] },
-      { routeName: 'departments', label: '部门管理', icon: 'building', roles: ['admin'] }
-    ]
+    routeName: 'employees',
+    label: '员工管理',
+    icon: 'users',
+    description: '维护员工账号、角色与部门归属',
+    roles: ['admin']
   },
   {
-    title: '食堂管理',
-    items: [{ routeName: 'canteen', label: '食堂管理', icon: 'canteen', roles: ['admin', 'chef'] }]
+    routeName: 'departments',
+    label: '部门管理',
+    icon: 'building',
+    description: '维护组织架构与部门信息',
+    roles: ['admin']
+  },
+  {
+    routeName: 'canteen',
+    label: '食堂管理',
+    icon: 'canteen',
+    description: '进入菜单、预约与评价工作区',
+    roles: ['admin', 'chef']
   }
 ];

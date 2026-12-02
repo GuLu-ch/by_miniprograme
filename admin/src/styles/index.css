@@ -1,7 +1,32 @@
 :root {
-  color: #1f2733;
-  background-color: #f4f6fa;
-  font-family: Inter, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  /* Soybean Admin 风格主题变量 */
+  --soy-primary: #646cff;
+  --soy-primary-hover: #7c83ff;
+  --soy-primary-pressed: #4b53d6;
+  --soy-primary-color1: #f0f0ff;
+  --soy-primary-opacity1: rgb(100 108 255 / 10%);
+  --soy-layout: #f7fafc;
+  --soy-container: #fff;
+  --soy-text: #1f2225;
+  --soy-text-secondary: #333639;
+  --soy-text-muted: #767c82;
+  --soy-border: #efeff5;
+  --soy-shadow-header: 0 1px 2px rgb(0 21 41 / 8%);
+  --soy-shadow-sider: 2px 0 8px 0 rgb(29 35 41 / 5%);
+  --soy-shadow-tab: 0 1px 2px rgb(0 21 41 / 8%);
+  --soy-shadow-card:
+    0 1px 2px -2px rgb(0 0 0 / 8%),
+    0 3px 6px 0 rgb(0 0 0 / 6%),
+    0 5px 12px 4px rgb(0 0 0 / 4%);
+  --soy-header-height: 56px;
+  --soy-tab-height: 44px;
+  --soy-footer-height: 48px;
+  --soy-sider-width: 220px;
+  --soy-sider-collapsed-width: 64px;
+
+  color: var(--soy-text-secondary);
+  background-color: var(--soy-layout);
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -11,13 +36,13 @@
 html,
 body,
 #app {
-  min-height: 100%;
+  height: 100%;
   margin: 0;
 }
 
 body {
   min-width: 320px;
-  background-color: #f4f6fa;
+  background-color: var(--soy-layout);
 }
 
 *,
@@ -35,4 +60,49 @@ textarea {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+/* 所有内容卡片统一使用 Soybean 卡片质感 */
+.card-wrapper {
+  border-radius: 6px !important;
+  box-shadow: var(--soy-shadow-card) !important;
+}
+
+/* 顶部用户下拉面板（NDropdown 渲染在 body 下，需使用全局样式） */
+.user-panel {
+  min-width: 190px;
+  padding: 4px 4px 6px;
+}
+
+.user-panel__name {
+  display: block;
+  color: var(--soy-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.user-panel__meta {
+  display: block;
+  margin-top: 3px;
+  color: var(--soy-text-muted);
+  font-size: 12px;
+}
+
+/* 细滚动条，贴近 Soybean Admin 的视觉 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: rgb(144 147 153 / 30%);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(144 147 153 / 50%);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }

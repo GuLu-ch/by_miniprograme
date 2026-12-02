@@ -26,6 +26,6 @@ const router = useRouter();
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: #f4f6fa;
+  background: var(--soy-layout);
 }
 </style>

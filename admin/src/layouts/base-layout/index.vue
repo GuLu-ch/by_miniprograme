@@ -1,131 +1,144 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import {
-  NButton,
-  NDrawer,
-  NDrawerContent,
-  NDropdown,
-  NTag
-} from 'naive-ui';
-import type { DropdownOption } from 'naive-ui';
-import AppIcon from '@/components/app-icon/index.vue';
+import { NDrawer, NDrawerContent } from 'naive-ui';
 import { useMobile } from '@/hooks/use-mobile';
-import { useAuthStore } from '@/store/modules/auth';
-import type { UserRole } from '@/types/auth';
-import SidebarMenu from './components/sidebar-menu.vue';
+import { ADMIN_MENU } from '@/router/menu';
+import GlobalFooter from './components/global-footer.vue';
+import GlobalHeader from './components/global-header.vue';
+import GlobalSider from './components/global-sider.vue';
+import GlobalTab from './components/global-tab.vue';
+import type { AppTab } from './types';
 
 defineOptions({
   name: 'BaseLayout'
 });
 
-const ROLE_LABELS: Record<UserRole, string> = {
-  admin: '管理员',
-  chef: '厨师',
-  staff: '员工'
+const HOME_TAB: AppTab = {
+  name: 'home',
+  title: '首页',
+  path: '/home',
+  icon: 'home',
+  fixed: true
 };
 
 const route = useRoute();
 const router = useRouter();
-const authStore = useAuthStore();
 const isMobile = useMobile();
+const collapsed = ref(false);
 const drawerOpen = ref(false);
+const pageKey = ref(0);
+const tabs = ref<AppTab[]>([{ ...HOME_TAB }]);
 
-const pageTitle = computed(() => route.meta.title || '管理后台');
-const roleLabel = computed(() => {
-  const role = authStore.userInfo?.role;
-  return role ? ROLE_LABELS[role] : '—';
+const activeName = computed(() => (typeof route.name === 'string' ? route.name : 'home'));
+
+/** 当前路由加入标签页，并关闭移动端导航抽屉。 */
+function syncCurrentTab(): void {
+  drawerOpen.value = false;
+  if (typeof route.name !== 'string' || !route.meta.title || route.name === 'login') return;
+
+  const menuItem = ADMIN_MENU.find((item) => item.routeName === route.name);
+  const nextTab: AppTab = {
+    name: route.name,
+    title: route.meta.title,
+    path: route.fullPath,
+    icon: menuItem?.icon || 'home'
+  };
+  const existing = tabs.value.find((item) => item.name === nextTab.name);
+  if (existing) {
+    existing.path = nextTab.path;
+  } else {
+    tabs.value.push(nextTab);
+  }
+}
+
+watch(() => route.fullPath, syncCurrentTab, { immediate: true });
+
+watch(isMobile, (mobile) => {
+  if (!mobile) drawerOpen.value = false;
 });
-const avatarText = computed(() => authStore.userInfo?.name?.slice(0, 1) || '博');
 
-const userMenuOptions: DropdownOption[] = [
-  {
-    label: '退出登录',
-    key: 'logout'
+/** 顶栏按钮：桌面端折叠侧边栏，移动端打开导航抽屉。 */
+function toggleSider(): void {
+  if (isMobile.value) {
+    drawerOpen.value = true;
+    return;
   }
-];
+  collapsed.value = !collapsed.value;
+}
 
-watch(
-  () => route.fullPath,
-  () => {
-    drawerOpen.value = false;
+/** 切换标签页。 */
+async function selectTab(tab: AppTab): Promise<void> {
+  if (tab.name === activeName.value) return;
+  await router.push(tab.path);
+}
+
+/** 关闭标签页；关闭当前页时回退到相邻标签。 */
+async function closeTab(name: string): Promise<void> {
+  const index = tabs.value.findIndex((item) => item.name === name);
+  const tab = tabs.value[index];
+  if (!tab || tab.fixed) return;
+
+  const isActive = name === activeName.value;
+  tabs.value.splice(index, 1);
+  if (!isActive) return;
+
+  const nextTab = tabs.value[index - 1] ?? tabs.value[index] ?? tabs.value[0];
+  if (nextTab) {
+    await router.push(nextTab.path);
   }
-);
+}
 
-/** 顶部用户菜单。 */
-async function handleUserMenu(key: string): Promise<void> {
-  if (key !== 'logout') return;
-
-  authStore.resetAuth();
-  window.$message?.success('已退出登录');
-  await router.replace({ name: 'login' });
+/** 重新挂载当前页面，模拟 Soybean 的页面刷新。 */
+function reloadPage(): void {
+  pageKey.value += 1;
 }
 </script>
 
 <template>
-  <div class="admin-layout">
-    <aside v-if="!isMobile" class="admin-sidebar">
-      <SidebarMenu />
+  <div class="admin-layout" :class="{ 'admin-layout--collapsed': collapsed && !isMobile }">
+    <aside v-if="!isMobile" class="admin-sider">
+      <GlobalSider :collapsed="collapsed" />
     </aside>
 
-    <NDrawer v-else v-model:show="drawerOpen" :width="280" placement="left">
+    <NDrawer v-else v-model:show="drawerOpen" :width="220" placement="left">
       <NDrawerContent
         :native-scrollbar="false"
         :closable="false"
-        body-content-style="padding: 0;"
-        class="mobile-drawer"
+        body-content-style="padding: 0; height: 100%;"
+        class="admin-drawer"
       >
-        <SidebarMenu @navigate="drawerOpen = false" />
+        <GlobalSider @navigate="drawerOpen = false" />
       </NDrawerContent>
     </NDrawer>
 
     <div class="admin-workspace">
-      <header class="admin-header">
-        <div class="admin-header__left">
-          <NButton
-            v-if="isMobile"
-            quaternary
-            circle
-            class="admin-header__menu"
-            aria-label="打开导航"
-            @click="drawerOpen = true"
-          >
-            <AppIcon name="menu" :size="19" />
-          </NButton>
+      <GlobalHeader
+        :is-mobile="isMobile"
+        :collapsed="collapsed"
+        @toggle-sider="toggleSider"
+        @refresh="reloadPage"
+      />
 
-          <div class="admin-header__title-wrap">
-            <span class="admin-header__eyebrow">管理后台</span>
-            <h1>{{ pageTitle }}</h1>
-          </div>
-        </div>
-
-        <div class="admin-header__right">
-          <NTag :bordered="false" type="info" size="small" class="admin-header__role">
-            {{ roleLabel }}
-          </NTag>
-
-          <NDropdown
-            trigger="click"
-            :options="userMenuOptions"
-            placement="bottom-end"
-            @select="handleUserMenu"
-          >
-            <button class="user-trigger" type="button">
-              <span class="user-trigger__avatar">{{ avatarText }}</span>
-              <span class="user-trigger__name">{{ authStore.userInfo?.name || '管理员' }}</span>
-              <AppIcon name="chevron-down" :size="13" class="user-trigger__arrow" />
-            </button>
-          </NDropdown>
-        </div>
-      </header>
+      <div class="admin-tab">
+        <GlobalTab
+          :tabs="tabs"
+          :active-name="activeName"
+          @select="selectTab"
+          @close="closeTab"
+          @reload="reloadPage"
+        />
+      </div>
 
       <main class="admin-content">
         <RouterView v-slot="{ Component }">
-          <Transition name="page-fade" mode="out-in">
-            <component :is="Component" />
+          <Transition name="fade-slide" mode="out-in">
+            <component :is="Component" :key="`${route.fullPath}-${pageKey}`" />
           </Transition>
         </RouterView>
       </main>
+
+      <GlobalFooter />
     </div>
   </div>
 </template>
@@ -134,16 +147,22 @@ async function handleUserMenu(key: string): Promise<void> {
 .admin-layout {
   display: flex;
   min-height: 100vh;
-  background: #f4f6fa;
+  background: var(--soy-layout);
 }
 
-.admin-sidebar {
-  position: sticky;
+.admin-sider {
+  position: fixed;
   top: 0;
-  width: 238px;
-  height: 100vh;
-  flex: 0 0 238px;
+  bottom: 0;
+  left: 0;
+  z-index: 99;
+  width: var(--soy-sider-width);
   overflow: hidden;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.admin-layout--collapsed .admin-sider {
+  width: var(--soy-sider-collapsed-width);
 }
 
 .admin-workspace {
@@ -152,164 +171,65 @@ async function handleUserMenu(key: string): Promise<void> {
   min-height: 100vh;
   flex: 1;
   flex-direction: column;
+  padding-left: var(--soy-sider-width);
+  transition: padding-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.admin-header {
+.admin-layout--collapsed .admin-workspace {
+  padding-left: var(--soy-sider-collapsed-width);
+}
+
+.admin-tab {
   position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  min-height: 64px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px clamp(18px, 3vw, 34px);
-  border-bottom: 1px solid #e8edf4;
-  background: rgb(255 255 255 / 90%);
-  backdrop-filter: blur(14px);
-}
-
-.admin-header__left,
-.admin-header__right {
-  display: flex;
-  align-items: center;
-}
-
-.admin-header__left {
-  gap: 12px;
-}
-
-.admin-header__right {
-  gap: 14px;
-}
-
-.admin-header__menu {
-  flex-shrink: 0;
-}
-
-.admin-header__title-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.admin-header__eyebrow {
-  color: #a3adba;
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  line-height: 1.2;
-}
-
-.admin-header__title-wrap h1 {
-  margin: 0;
-  color: #243142;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.35;
+  top: var(--soy-header-height);
+  z-index: 95;
 }
 
 .admin-content {
-  width: 100%;
-  max-width: 1380px;
-  margin: 0 auto;
-  padding: clamp(20px, 3vw, 32px) clamp(16px, 3vw, 34px) 40px;
-}
-
-.user-trigger {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 7px 5px 5px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-  color: #3e4b5c;
-  cursor: pointer;
-  transition: background-color 0.18s ease;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px;
 }
 
-.user-trigger:hover {
-  background: #f3f6fb;
-}
-
-.user-trigger__avatar {
-  display: flex;
-  width: 30px;
-  height: 30px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9px;
-  background: linear-gradient(145deg, #e8f0ff, #dce8ff);
-  color: #2f6fed;
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.user-trigger__name {
-  max-width: 120px;
-  overflow: hidden;
-  font-size: 12.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.user-trigger__arrow {
-  color: #9aa5b3;
-}
-
-.mobile-drawer :deep(.n-drawer-body-content-wrapper) {
+.admin-drawer :deep(.n-drawer-body-content-wrapper) {
   padding: 0;
 }
 
-.page-fade-enter-active,
-.page-fade-leave-active {
+.fade-slide-enter-active,
+.fade-slide-leave-active {
   transition:
-    opacity 0.16s ease,
-    transform 0.16s ease;
+    opacity 0.22s ease,
+    transform 0.22s ease;
 }
 
-.page-fade-enter-from {
+.fade-slide-enter-from {
   opacity: 0;
-  transform: translateY(5px);
+  transform: translateX(20px);
 }
 
-.page-fade-leave-to {
+.fade-slide-leave-to {
   opacity: 0;
-  transform: translateY(-3px);
+  transform: translateX(-20px);
 }
 
 @media (max-width: 900px) {
-  .admin-header {
-    min-height: 58px;
-    padding: 8px 15px;
+  .admin-sider {
+    display: none;
   }
 
-  .admin-header__role {
+  .admin-workspace,
+  .admin-layout--collapsed .admin-workspace {
+    padding-left: 0;
+  }
+
+  .admin-tab {
     display: none;
   }
 
   .admin-content {
-    padding: 16px 13px 30px;
-  }
-
-  .user-trigger__name,
-  .user-trigger__arrow {
-    display: none;
-  }
-
-  .user-trigger {
-    padding: 3px;
-  }
-}
-
-@media (max-width: 480px) {
-  .admin-header__eyebrow {
-    display: none;
-  }
-
-  .admin-header__title-wrap h1 {
-    font-size: 15px;
+    padding: 12px;
   }
 }
 </style>

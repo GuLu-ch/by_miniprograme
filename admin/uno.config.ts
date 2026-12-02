@@ -14,15 +14,15 @@ export default defineConfig({
   },
   theme: {
     colors: {
-      primary: '#2f6fed',
-      'primary-dark': '#1f56c4',
-      layout: '#f4f6fa',
-      ink: '#1f2733',
-      muted: '#6b7788'
+      primary: '#646cff',
+      'primary-dark': '#4b53d6',
+      layout: '#f7fafc',
+      ink: '#1f2225',
+      muted: '#767c82'
     }
   },
   shortcuts: {
-    'card-shell': 'rounded-3 border border-solid border-#e7ebf2 bg-white shadow-sm',
+    'card-shell': 'rounded-1.5 border border-solid border-#efeff5 bg-white shadow-sm',
     'flex-center': 'flex items-center justify-center',
     'flex-y-center': 'flex items-center'
   },

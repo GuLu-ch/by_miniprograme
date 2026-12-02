@@ -184,7 +184,7 @@ onMounted(loadDepartments);
       </template>
     </PageHeader>
 
-    <NCard :bordered="false" class="department-card">
+    <NCard :bordered="false" class="department-card card-wrapper">
       <template #header>
         <div class="department-card__header">
           <div>
@@ -268,8 +268,7 @@ onMounted(loadDepartments);
 
 <style scoped>
 .department-card {
-  border-radius: 16px;
-  box-shadow: 0 1px 2px rgb(31 45 65 / 3%);
+  border-radius: 6px;
 }
 
 .department-card__header {
@@ -281,9 +280,9 @@ onMounted(loadDepartments);
 
 .department-card__header strong {
   margin-right: 8px;
-  color: #2a3748;
+  color: var(--soy-text);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .department-search {
@@ -301,8 +300,8 @@ onMounted(loadDepartments);
   justify-content: space-between;
   gap: 12px;
   padding: 13px 14px;
-  border: 1px solid #e9edf3;
-  border-radius: 12px;
+  border: 1px solid var(--soy-border);
+  border-radius: 6px;
 }
 
 .department-mobile-card__identity {
@@ -314,7 +313,7 @@ onMounted(loadDepartments);
 
 .department-mobile-card__identity strong {
   overflow: hidden;
-  color: #2c394a;
+  color: var(--soy-text);
   font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -349,15 +348,15 @@ onMounted(loadDepartments);
   flex: 0 0 30px;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
-  background: #f0f5ff;
-  color: #2f6fed;
+  border-radius: 50%;
+  background: var(--soy-primary-color1);
+  color: var(--soy-primary);
   font-size: 12px;
   font-weight: 600;
 }
 
 :deep(.department-cell__name) {
-  color: #2b3747;
+  color: var(--soy-text);
   font-size: 13px;
   font-weight: 500;
 }

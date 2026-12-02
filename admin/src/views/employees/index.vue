@@ -517,7 +517,7 @@ onMounted(async () => {
       </template>
     </PageHeader>
 
-    <NCard :bordered="false" class="filter-card">
+    <NCard :bordered="false" class="filter-card card-wrapper">
       <div class="filter-row">
         <NInput
           v-model:value="filters.keyword"
@@ -555,7 +555,7 @@ onMounted(async () => {
       </div>
     </NCard>
 
-    <NCard :bordered="false" class="list-card">
+    <NCard :bordered="false" class="list-card card-wrapper">
       <template #header>
         <div class="list-card__header">
           <div>
@@ -779,8 +779,7 @@ onMounted(async () => {
 <style scoped>
 .filter-card,
 .list-card {
-  border-radius: 16px;
-  box-shadow: 0 1px 2px rgb(31 45 65 / 3%);
+  border-radius: 6px;
 }
 
 .filter-card {
@@ -809,14 +808,14 @@ onMounted(async () => {
 }
 
 .list-card__header strong {
-  color: #2a3748;
+  color: var(--soy-text);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .list-card__header span {
   margin-left: 9px;
-  color: #98a2b0;
+  color: var(--soy-text-muted);
   font-size: 11.5px;
   font-weight: 400;
 }
@@ -834,8 +833,8 @@ onMounted(async () => {
 
 .employee-card {
   padding: 15px;
-  border: 1px solid #e9edf3;
-  border-radius: 13px;
+  border: 1px solid var(--soy-border);
+  border-radius: 6px;
   background: #fff;
 }
 
@@ -864,9 +863,9 @@ onMounted(async () => {
   flex: 0 0 35px;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
-  background: #edf3ff;
-  color: #2f6fed;
+  border-radius: 50%;
+  background: var(--soy-primary-color1);
+  color: var(--soy-primary);
   font-size: 13px;
   font-weight: 600;
 }
@@ -880,14 +879,14 @@ onMounted(async () => {
 
 .employee-card__identity strong {
   overflow: hidden;
-  color: #2b3747;
+  color: var(--soy-text);
   font-size: 13.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .employee-card__identity div span {
-  color: #99a3b1;
+  color: var(--soy-text-muted);
   font-size: 11px;
 }
 
@@ -895,7 +894,7 @@ onMounted(async () => {
   justify-content: space-between;
   gap: 12px;
   margin-top: 12px;
-  color: #8e99a7;
+  color: var(--soy-text-muted);
   font-size: 11.5px;
 }
 
@@ -943,13 +942,13 @@ onMounted(async () => {
 }
 
 :deep(.employee-cell__name) {
-  color: #2a3748;
+  color: var(--soy-text);
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 500;
 }
 
 :deep(.employee-cell__phone) {
-  color: #9aa4b2;
+  color: var(--soy-text-muted);
   font-size: 11px;
 }
 
@@ -959,7 +958,7 @@ onMounted(async () => {
 }
 
 :deep(.cell-bound) {
-  color: #18a058;
+  color: #52c41a;
   font-size: 11.5px;
 }
 

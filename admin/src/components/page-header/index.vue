@@ -11,7 +11,7 @@ withDefaults(defineProps<Props>(), {
 
 <template>
   <header class="page-header">
-    <div>
+    <div class="page-header__main">
       <h2>{{ title }}</h2>
       <p v-if="description">{{ description }}</p>
     </div>
@@ -26,37 +26,38 @@ withDefaults(defineProps<Props>(), {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 18px;
-  margin-bottom: 20px;
+  gap: 16px;
+  margin-bottom: 16px;
 }
 
 .page-header h2 {
   margin: 0;
-  color: #253244;
-  font-size: clamp(21px, 2vw, 25px);
-  font-weight: 650;
-  letter-spacing: -0.025em;
+  color: var(--soy-text);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.4;
 }
 
 .page-header p {
-  margin: 7px 0 0;
-  color: #8b97a6;
-  font-size: 12.5px;
-  line-height: 1.65;
+  margin: 4px 0 0;
+  color: var(--soy-text-muted);
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .page-header__actions {
   display: flex;
-  align-items: center;
-  gap: 9px;
   flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
 }
 
 @media (max-width: 560px) {
   .page-header {
     align-items: stretch;
     flex-direction: column;
-    gap: 13px;
+    gap: 12px;
   }
 
   .page-header__actions :deep(.n-button) {
