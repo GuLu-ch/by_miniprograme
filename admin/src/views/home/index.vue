@@ -98,7 +98,7 @@ async function handleLogout(): Promise<void> {
     </main>
 
     <footer class="home-footer">
-      <span>博涯食堂管理后台</span>
+      <span>博涯小程序管理后台</span>
       <span>内部管理系统</span>
     </footer>
   </div>

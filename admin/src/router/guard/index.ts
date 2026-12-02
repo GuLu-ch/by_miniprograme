@@ -58,7 +58,7 @@ export function createRouterGuard(router: Router): void {
   });
 
   router.afterEach((to) => {
-    const appTitle = import.meta.env.VITE_APP_TITLE || '博涯食堂管理后台';
+    const appTitle = import.meta.env.VITE_APP_TITLE || '博涯小程序管理后台';
     document.title = to.meta.title ? `${to.meta.title} - ${appTitle}` : appTitle;
     window.$loadingBar?.finish();
   });

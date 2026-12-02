@@ -13,7 +13,7 @@ withDefaults(defineProps<Props>(), {
   <div class="brand-logo">
     <div class="brand-logo__mark">博</div>
     <div class="brand-logo__text" :class="{ 'brand-logo__text--light': light }">
-      <strong>博涯食堂</strong>
+      <strong>博涯小程序</strong>
       <span>管理后台</span>
     </div>
   </div>
