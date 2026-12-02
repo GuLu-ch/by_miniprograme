@@ -87,7 +87,8 @@ def login_by_wechat(db: Session, code: str, phone: str) -> LoginOut:
     # 当前微信已绑定其他手机号
     bound = db.query(User).filter(User.openid == openid, User.id != user.id).first()
     if bound:
-        raise bad_request(2004, '当前微信已绑定其他手机号，请更换微信或手机号')
+        logger.warning('微信绑定冲突 openid 已绑定其他账号 user_id=%s phone=%s', bound.id, mask_phone(phone))
+        raise bad_request(2004, '当前微信已绑定其他账号，请更换微信或联系管理员解绑')
 
     # 首次登录（未填写性别）需要引导完善信息
     is_first_login = user.gender is None

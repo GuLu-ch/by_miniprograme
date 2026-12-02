@@ -209,6 +209,48 @@ def test_unbind_openid() -> None:
         assert client.get('/api/auth/me', headers=again).json()['code'] == 0
 
 
+def test_wechat_binding_is_one_to_one() -> None:
+    """一个微信只能绑定一个账号，一个账号也只能绑定一个微信。"""
+    with _client() as client:
+        first = client.post(
+            '/api/auth/wx-login',
+            json={'code': 'mockwx:wechat-a', 'phone': STAFF_PHONE},
+        ).json()
+        assert first['code'] == 0, first
+
+        # 同一微信绑定第二个账号：拒绝
+        second = client.post(
+            '/api/auth/wx-login',
+            json={'code': 'mockwx:wechat-a', 'phone': '13800000004'},
+        ).json()
+        assert second['code'] == 2004, second
+        assert '其他账号' in second['message']
+
+        # 同一账号换另一个微信：拒绝
+        third = client.post(
+            '/api/auth/wx-login',
+            json={'code': 'mockwx:wechat-b', 'phone': STAFF_PHONE},
+        ).json()
+        assert third['code'] == 2003, third
+
+        # 管理员解绑后，账号与微信都可以重新绑定
+        admin = _admin(client)
+        me = client.get('/api/auth/me', headers={'Authorization': f"Bearer {first['data']['token']}"}).json()['data']
+        assert client.delete(f"/api/users/{me['id']}/openid", headers=admin).json()['code'] == 0
+
+        rebind = client.post(
+            '/api/auth/wx-login',
+            json={'code': 'mockwx:wechat-b', 'phone': STAFF_PHONE},
+        ).json()
+        assert rebind['code'] == 0, rebind
+
+        old_wechat = client.post(
+            '/api/auth/wx-login',
+            json={'code': 'mockwx:wechat-a', 'phone': '13800000004'},
+        ).json()
+        assert old_wechat['code'] == 0, old_wechat
+
+
 # ===== 部门管理 =====
 
 def test_department_crud_and_delete_guard() -> None:

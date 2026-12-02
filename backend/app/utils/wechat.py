@@ -1,6 +1,8 @@
 """
 wechat.py —— 微信登录
-开发环境使用模拟模式（用手机号生成固定 openid），生产环境调用微信接口换取 openid。
+开发环境使用模拟模式：小程序开发版会发送固定的 `mockwx:` 标识，用来模拟同一台微信；
+测试或普通联调 code 仍按手机号生成固定 openid，方便多账号联调。
+生产环境调用微信接口换取真实 openid。
 对微信侧错误码做了完整映射，网络异常/限流/配置错误分别给出可读提示。
 """
 
@@ -10,6 +12,9 @@ from app.core.config import settings
 from app.core.exceptions import ApiException
 
 _WX_URL = 'https://api.weixin.qq.com/sns/jscode2session'
+
+# 开发模拟：小程序开发版发送的固定前缀，同一台设备始终映射为同一个模拟微信
+MOCK_WX_CODE_PREFIX = 'mockwx:'
 
 # 微信 jscode2session 错误码 -> 提示
 # 文档：https://developers.weixin.qq.com/miniprogram/dev/OpenApiDoc/user-login/code2Session.html
@@ -24,8 +29,10 @@ _WX_ERROR_MESSAGES: dict[int, str] = {
 
 def code_to_openid(code: str, phone: str) -> str:
     """用 wx.login 的 code 换取 openid（code 只能使用一次，且有效期 5 分钟）"""
-    # 开发模拟：同一手机号始终得到同一 openid，便于本地联调
     if settings.use_mock_wx:
+        # 开发版小程序传入固定 mockwx: 标识，模拟「同一微信」；否则按手机号模拟不同微信
+        if code.startswith(MOCK_WX_CODE_PREFIX):
+            return f'mock-{code.removeprefix(MOCK_WX_CODE_PREFIX)}'
         return f'mock-{phone}'
 
     try:
