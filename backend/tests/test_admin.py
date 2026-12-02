@@ -86,6 +86,91 @@ def test_user_create_list_update_and_status() -> None:
         assert client.put(f"/api/users/{target['id']}/status", json={'isActive': True}, headers=admin).json()['code'] == 0
 
 
+def test_user_gender_avatar_and_filters() -> None:
+    """后台可维护员工性别/头像，并按性别与启用状态筛选。"""
+    with _client() as client:
+        admin = _admin(client)
+        phone = '13900000003'
+        avatar = 'http://localhost:8000/uploads/test-avatar.png'
+
+        created = client.post(
+            '/api/users',
+            json={
+                'name': '资料员工',
+                'phone': phone,
+                'role': 'staff',
+                'gender': 'female',
+                'avatarUrl': avatar,
+            },
+            headers=admin,
+        ).json()
+        assert created['code'] == 0, created
+
+        listing = client.get(
+            '/api/users',
+            params={'keyword': phone, 'gender': 'female', 'isActive': 'true'},
+            headers=admin,
+        ).json()
+        assert listing['code'] == 0
+        assert listing['data']['total'] == 1
+        target = listing['data']['list'][0]
+        assert target['gender'] == 'female'
+        assert target['avatarUrl'] == avatar
+        assert target['createdAt']
+        assert target['updatedAt']
+
+        disabled = client.get(
+            '/api/users',
+            params={'keyword': phone, 'isActive': 'false'},
+            headers=admin,
+        ).json()
+        assert disabled['data']['total'] == 0
+
+        # 未传 gender/avatarUrl 时保持原值
+        preserved = client.put(
+            f"/api/users/{target['id']}",
+            json={
+                'name': '资料员工改名',
+                'phone': phone,
+                'role': 'staff',
+                'departmentIds': [],
+            },
+            headers=admin,
+        ).json()
+        assert preserved['code'] == 0
+
+        preserved_item = client.get('/api/users', params={'keyword': phone}, headers=admin).json()['data']['list'][0]
+        assert preserved_item['gender'] == 'female'
+        assert preserved_item['avatarUrl'] == avatar
+
+        # 修改性别并清空头像
+        updated = client.put(
+            f"/api/users/{target['id']}",
+            json={
+                'name': '资料员工改',
+                'phone': phone,
+                'role': 'staff',
+                'gender': 'male',
+                'avatarUrl': '',
+                'departmentIds': [],
+            },
+            headers=admin,
+        ).json()
+        assert updated['code'] == 0
+
+        changed = client.get('/api/users', params={'keyword': phone}, headers=admin).json()['data']['list'][0]
+        assert changed['gender'] == 'male'
+        assert changed['avatarUrl'] == ''
+
+        # 非法性别由 Pydantic 拦截
+        invalid = client.post(
+            '/api/users',
+            json={'name': '非法性别', 'phone': '13900000004', 'role': 'staff', 'gender': 'other'},
+            headers=admin,
+        )
+        assert invalid.status_code == 400
+
+
 def test_chef_password_reset() -> None:
     with _client() as client:
         admin = _admin(client)

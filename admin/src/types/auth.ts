@@ -1,6 +1,9 @@
 /** 后台角色 */
 export type UserRole = 'admin' | 'chef' | 'staff';
 
+/** 性别 */
+export type Gender = 'male' | 'female';
+
 /** 部门 */
 export interface Department {
   id: number;
@@ -13,7 +16,7 @@ export interface AuthUser {
   name: string;
   phone: string;
   role: UserRole;
-  gender: 'male' | 'female' | null;
+  gender: Gender | null;
   avatarUrl: string;
   departments: Department[];
 }

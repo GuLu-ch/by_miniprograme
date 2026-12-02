@@ -1,10 +1,12 @@
-import type { AuthUser, Department, UserRole } from '@/types/auth';
+import type { AuthUser, Department, Gender, UserRole } from '@/types/auth';
 import { del, get, post, put } from '../request';
 
 /** 后台用户列表项 */
 export interface AdminUser extends AuthUser {
   isActive: boolean;
   openidBound: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 /** 用户列表响应 */
@@ -18,6 +20,8 @@ export interface EmployeeQuery {
   keyword?: string;
   departmentId?: number;
   role?: UserRole;
+  gender?: Gender;
+  isActive?: boolean;
   page: number;
   pageSize: number;
 }
@@ -27,6 +31,8 @@ export interface CreateEmployeePayload {
   name: string;
   phone: string;
   role: UserRole;
+  gender?: Gender | null;
+  avatarUrl?: string;
   password?: string;
   departmentIds: number[];
 }
@@ -36,6 +42,8 @@ export interface UpdateEmployeePayload {
   name: string;
   phone: string;
   role: UserRole;
+  gender?: Gender | null;
+  avatarUrl?: string;
   departmentIds: number[];
 }
 
@@ -46,6 +54,8 @@ export const fetchEmployees = (query: EmployeeQuery): Promise<AdminUserList> =>
       keyword: query.keyword || undefined,
       departmentId: query.departmentId || undefined,
       role: query.role || undefined,
+      gender: query.gender || undefined,
+      isActive: query.isActive === undefined ? undefined : query.isActive,
       page: query.page,
       pageSize: query.pageSize
     }

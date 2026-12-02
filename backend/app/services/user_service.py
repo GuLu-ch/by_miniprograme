@@ -30,6 +30,8 @@ def to_admin_out(user: User) -> UserAdminOut:
         is_active=bool(user.is_active),
         openid_bound=bool(user.openid),
         departments=[DepartmentOut(id=item.id, name=item.name) for item in user.departments],
+        created_at=user.created_at,
+        updated_at=user.updated_at,
     )
 
 
@@ -49,16 +51,22 @@ def list_users(
     keyword: str | None,
     department_id: int | None,
     role: str | None,
+    gender: str | None,
+    is_active: bool | None,
     page: int,
     page_size: int,
 ) -> tuple[int, list[UserAdminOut]]:
-    """用户列表（按姓名/手机号搜索，可按部门、角色筛选）"""
+    """用户列表（按姓名/手机号搜索，可按部门、角色、性别、状态筛选）"""
     query = db.query(User)
     if keyword:
         like = f'%{keyword}%'
         query = query.filter((User.name.like(like)) | (User.phone.like(like)))
     if role:
         query = query.filter(User.role == role)
+    if gender:
+        query = query.filter(User.gender == gender)
+    if is_active is not None:
+        query = query.filter(User.is_active.is_(is_active))
     if department_id:
         query = query.filter(User.departments.any(Department.id == department_id))
 
@@ -80,6 +88,8 @@ def create_user(db: Session, payload: UserCreateIn) -> int:
         name=payload.name.strip(),
         phone=payload.phone,
         role=payload.role,
+        gender=payload.gender or None,
+        avatar_url=payload.avatar_url or None,
         password_hash=hash_password(payload.password) if payload.password else None,
     )
     user.departments = _load_departments(db, payload.department_ids)
@@ -103,9 +113,14 @@ def update_user(db: Session, user_id: int, payload: UserUpdateIn) -> None:
     user.name = payload.name.strip()
     user.phone = payload.phone
     user.role = payload.role
+    # 未传字段保持原值，传空字符串则显式清空头像/性别
+    if 'gender' in payload.model_fields_set:
+        user.gender = payload.gender or None
+    if 'avatar_url' in payload.model_fields_set:
+        user.avatar_url = payload.avatar_url or None
     user.departments = _load_departments(db, payload.department_ids)
     db.commit()
-    logger.info('修改用户 id=%s phone=%s role=%s', user_id, mask_phone(user.phone), user.role)
+    logger.info('修改用户 id=%s phone=%s role=%s gender=%s', user_id, mask_phone(user.phone), user.role, user.gender)
 
 
 def reset_password(db: Session, user_id: int, password: str) -> None:

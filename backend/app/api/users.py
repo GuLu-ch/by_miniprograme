@@ -104,12 +104,16 @@ def list_users(
     keyword: str | None = None,
     department_id: int | None = Query(default=None, alias='departmentId'),
     role: str | None = None,
+    gender: str | None = Query(default=None, pattern='^(male|female)$'),
+    is_active: bool | None = Query(default=None, alias='isActive'),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, alias='pageSize', ge=1, le=100),
     _user: User = Depends(require_roles(UserRole.ADMIN)),
     db: Session = Depends(get_db),
 ) -> dict:
-    total, items = user_service.list_users(db, keyword, department_id, role, page, page_size)
+    total, items = user_service.list_users(
+        db, keyword, department_id, role, gender, is_active, page, page_size
+    )
     return ok({'total': total, 'list': [dump(item) for item in items]})
 
 

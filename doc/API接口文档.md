@@ -184,9 +184,27 @@
 | keyword | string | 姓名/手机号模糊 |
 | departmentId | int | 按部门筛选 |
 | role | string | 按角色筛选 |
+| gender | string | 按性别筛选：`male` / `female` |
+| isActive | bool | 按账号状态筛选：`true` 启用 / `false` 停用 |
 | page / pageSize | int | 默认 1 / 20 |
 
-响应：`{ "total": 120, "list": [User] }`，User 结构同 1.1。
+响应：`{ "total": 120, "list": [User] }`，User 结构：
+
+```json
+{
+  "id": 3,
+  "name": "张三",
+  "phone": "13800000003",
+  "role": "staff",
+  "gender": "male",
+  "avatarUrl": "http://localhost:8000/uploads/xxx.png",
+  "isActive": true,
+  "openidBound": true,
+  "departments": [{ "id": 1, "name": "研发部" }],
+  "createdAt": "2026-11-01 09:30:00",
+  "updatedAt": "2026-12-02 10:00:00"
+}
+```
 
 ### 3.5 新增用户（后台预先创建员工）
 
@@ -197,12 +215,14 @@
 | name | string | 是 | |
 | phone | string | 是 | 唯一 |
 | role | string | 否 | 默认 `staff` |
+| gender | string | 否 | `male` / `female`，可留空 |
+| avatarUrl | string | 否 | 头像地址，可通过 2.1 上传接口获取 |
 | password | string | 否 | admin/chef 必填 |
 | departmentIds | int[] | 否 | |
 
 ### 3.6 修改用户 / 分配部门
 
-`PUT /api/users/{id}`　管理员　参数同 3.5。
+`PUT /api/users/{id}`　管理员　参数同 3.5；`password` 不在此接口修改，请使用 3.7。`gender` 与 `avatarUrl` 支持单独或同时更新；未传时保持原值，`avatarUrl` 传空字符串可清空头像。
 
 ### 3.7 重置密码
 
