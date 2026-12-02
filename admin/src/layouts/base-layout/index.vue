@@ -117,7 +117,6 @@ function reloadPage(): void {
         :is-mobile="isMobile"
         :collapsed="collapsed"
         @toggle-sider="toggleSider"
-        @refresh="reloadPage"
       />
 
       <div class="admin-tab">

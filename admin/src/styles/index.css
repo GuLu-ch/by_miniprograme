@@ -68,24 +68,105 @@ a {
   box-shadow: var(--soy-shadow-card) !important;
 }
 
-/* 顶部用户下拉面板（NDropdown 渲染在 body 下，需使用全局样式） */
-.user-panel {
-  min-width: 190px;
-  padding: 4px 4px 6px;
+/* 顶部用户菜单（NPopover 渲染在 body 下，需使用全局样式） */
+.user-menu-popover {
+  width: 244px;
+  padding: 0 !important;
+  overflow: hidden;
+  border: 1px solid var(--soy-border);
+  border-radius: 12px !important;
+  background: var(--soy-container);
+  box-shadow:
+    0 12px 32px rgb(15 23 42 / 12%),
+    0 2px 8px rgb(15 23 42 / 6%);
 }
 
-.user-panel__name {
-  display: block;
+.user-menu {
+  padding: 8px;
+}
+
+.user-menu__profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 10px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f7f7ff 0%, #f1f2ff 100%);
+}
+
+.user-menu__info {
+  min-width: 0;
+  flex: 1;
+}
+
+.user-menu__name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-menu__name-row strong {
+  overflow: hidden;
   color: var(--soy-text);
   font-size: 14px;
   font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.user-panel__meta {
+.user-menu__role {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--soy-primary-opacity1);
+  color: var(--soy-primary);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.user-menu__phone {
   display: block;
   margin-top: 3px;
   color: var(--soy-text-muted);
   font-size: 12px;
+  letter-spacing: 0.2px;
+}
+
+.user-menu__divider {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--soy-border);
+}
+
+.user-menu__item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--soy-text-secondary);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+
+.user-menu__item svg {
+  flex: none;
+}
+
+.user-menu__item--danger {
+  color: #d03050;
+}
+
+.user-menu__item--danger:hover {
+  background: #fff1f0;
+  color: #d03050;
 }
 
 /* 细滚动条，贴近 Soybean Admin 的视觉 */
