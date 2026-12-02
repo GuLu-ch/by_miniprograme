@@ -8,7 +8,7 @@
 |---|---|
 | `miniprogram/` | 微信小程序（原生 + TypeScript + `@vant/weapp`） |
 | `backend/` | FastAPI + SQLite API 服务 |
-| `admin/` | 博涯小程序管理后台（Vue3 + NaiveUI，已完成 7.1–7.3 基础框架） |
+| `admin/` | 博涯小程序管理后台（Vue3 + NaiveUI，已完成 7.1–7.7 基础框架与员工/部门管理） |
 | `doc/` | 需求、数据库、API 与开发计划 |
 
 ## 快速开始
