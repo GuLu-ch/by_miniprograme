@@ -2,7 +2,8 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { NButton, NTag } from 'naive-ui';
-import BrandLogo from '@/components/brand-logo/index.vue';
+import AppIcon from '@/components/app-icon/index.vue';
+import PageHeader from '@/components/page-header/index.vue';
 import { useAuthStore } from '@/store/modules/auth';
 import type { UserRole } from '@/types/auth';
 
@@ -16,6 +17,38 @@ const ROLE_LABELS: Record<UserRole, string> = {
   staff: '员工'
 };
 
+interface QuickAction {
+  title: string;
+  desc: string;
+  routeName: string;
+  icon: string;
+  roles: UserRole[];
+}
+
+const QUICK_ACTIONS: QuickAction[] = [
+  {
+    title: '员工管理',
+    desc: '维护员工账号、角色和部门归属',
+    routeName: 'employees',
+    icon: 'users',
+    roles: ['admin']
+  },
+  {
+    title: '部门管理',
+    desc: '维护组织架构和部门信息',
+    routeName: 'departments',
+    icon: 'building',
+    roles: ['admin']
+  },
+  {
+    title: '食堂管理',
+    desc: '进入菜单、预约与评价工作区',
+    routeName: 'canteen',
+    icon: 'canteen',
+    roles: ['admin', 'chef']
+  }
+];
+
 const router = useRouter();
 const authStore = useAuthStore();
 const user = computed(() => authStore.userInfo);
@@ -24,129 +57,106 @@ const departmentText = computed(() => {
   const names = user.value?.departments.map((item) => item.name) ?? [];
   return names.join(' / ') || '未分配部门';
 });
-
-/** 退出登录并回到登录页。 */
-async function handleLogout(): Promise<void> {
-  authStore.resetAuth();
-  window.$message?.success('已退出登录');
-  await router.replace({ name: 'login' });
-}
+const actions = computed(() => {
+  const role = user.value?.role;
+  return QUICK_ACTIONS.filter((item) => role && item.roles.includes(role));
+});
+const todayText = new Intl.DateTimeFormat('zh-CN', {
+  month: 'long',
+  day: 'numeric',
+  weekday: 'long'
+}).format(new Date());
 </script>
 
 <template>
   <div class="home-page">
-    <header class="home-header">
-      <BrandLogo />
-      <div class="home-header__actions">
-        <NTag :bordered="false" type="info" size="small">{{ roleLabel }}</NTag>
-        <NButton quaternary size="small" @click="handleLogout">退出登录</NButton>
+    <PageHeader title="工作台" :description="`${todayText}，欢迎回到博涯小程序管理后台。`" />
+
+    <section class="welcome-card">
+      <div class="welcome-card__content">
+        <p class="welcome-card__eyebrow">WELCOME BACK</p>
+        <h1>{{ user?.name || '管理员' }}，欢迎回来</h1>
+        <p class="welcome-card__desc">
+          在左侧导航中管理员工与组织架构，或进入食堂管理工作区。管理操作会实时同步到小程序。
+        </p>
+
+        <div class="welcome-card__meta">
+          <div>
+            <span>当前角色</span>
+            <strong>{{ roleLabel }}</strong>
+          </div>
+          <div>
+            <span>所属部门</span>
+            <strong>{{ departmentText }}</strong>
+          </div>
+          <div>
+            <span>账号</span>
+            <strong>{{ user?.phone || '—' }}</strong>
+          </div>
+        </div>
       </div>
-    </header>
 
-    <main class="home-main">
-      <section class="welcome-card">
-        <div class="welcome-card__content">
-          <p class="welcome-card__eyebrow">WELCOME BACK</p>
-          <h1>{{ user?.name || '管理员' }}，欢迎回来</h1>
-          <p class="welcome-card__desc">
-            后台基础框架和登录会话已就绪。下一阶段将接入统一布局、侧边栏和业务管理页面。
-          </p>
-
-          <div class="welcome-card__meta">
-            <div>
-              <span>当前角色</span>
-              <strong>{{ roleLabel }}</strong>
-            </div>
-            <div>
-              <span>所属部门</span>
-              <strong>{{ departmentText }}</strong>
-            </div>
-            <div>
-              <span>账号</span>
-              <strong>{{ user?.phone || '—' }}</strong>
-            </div>
-          </div>
+      <div class="welcome-card__visual" aria-hidden="true">
+        <div class="visual-ring visual-ring--outer"></div>
+        <div class="visual-ring visual-ring--inner"></div>
+        <div class="visual-core">
+          <span>CONSOLE</span>
+          <strong>管理工作台</strong>
         </div>
+      </div>
+    </section>
 
-        <div class="welcome-card__visual" aria-hidden="true">
-          <div class="visual-ring visual-ring--outer"></div>
-          <div class="visual-ring visual-ring--inner"></div>
-          <div class="visual-core">
-            <span>CONSOLE</span>
-            <strong>基础框架已就绪</strong>
-          </div>
-        </div>
-      </section>
+    <div class="quick-head">
+      <h2>快捷入口</h2>
+      <NTag :bordered="false" type="info" size="small">{{ roleLabel }}</NTag>
+    </div>
 
-      <section class="next-grid">
-        <article class="next-card">
-          <span class="next-card__index">NEXT / 01</span>
-          <h2>基础布局</h2>
-          <p>侧边栏、顶部导航与移动端抽屉将在 7.4 接入。</p>
-        </article>
-        <article class="next-card">
-          <span class="next-card__index">NEXT / 02</span>
-          <h2>角色菜单</h2>
-          <p>管理员与厨师按权限展示不同功能入口。</p>
-        </article>
-        <article class="next-card">
-          <span class="next-card__index">NEXT / 03</span>
-          <h2>业务模块</h2>
-          <p>从员工、部门和食堂管理开始逐步交付。</p>
-        </article>
-      </section>
-    </main>
+    <section class="quick-grid">
+      <button
+        v-for="(action, index) in actions"
+        :key="action.routeName"
+        class="quick-card"
+        type="button"
+        :style="{ animationDelay: `${index * 55}ms` }"
+        @click="router.push({ name: action.routeName })"
+      >
+        <span class="quick-card__icon">
+          <AppIcon :name="action.icon" :size="20" />
+        </span>
+        <span class="quick-card__body">
+          <strong>{{ action.title }}</strong>
+          <span>{{ action.desc }}</span>
+        </span>
+        <span class="quick-card__arrow">
+          <AppIcon name="chevron-down" :size="14" />
+        </span>
+      </button>
+    </section>
 
-    <footer class="home-footer">
-      <span>博涯小程序管理后台</span>
-      <span>内部管理系统</span>
-    </footer>
+    <section v-if="user?.role === 'admin'" class="tip-card">
+      <div>
+        <strong>账号安全提示</strong>
+        <p>停用员工账号、重置密码或解绑微信后，相关旧登录凭证会立即失效。</p>
+      </div>
+      <NButton text type="primary" @click="router.push({ name: 'employees' })">
+        前往员工管理
+      </NButton>
+    </section>
   </div>
 </template>
 
 <style scoped>
-.home-page {
-  display: flex;
-  min-height: 100vh;
-  flex-direction: column;
-  background:
-    radial-gradient(circle at 92% 4%, rgb(47 111 237 / 7%), transparent 25%),
-    #f4f6fa;
-}
-
-.home-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px clamp(20px, 4vw, 52px);
-  border-bottom: 1px solid #e8edf4;
-  background: rgb(255 255 255 / 86%);
-  backdrop-filter: blur(14px);
-}
-
-.home-header__actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.home-main {
-  width: min(1180px, calc(100% - 40px));
-  margin: 0 auto;
-  padding: clamp(28px, 5vw, 58px) 0;
-}
-
 .welcome-card {
   position: relative;
   display: grid;
-  min-height: 360px;
-  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  min-height: 320px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
   align-items: center;
   overflow: hidden;
-  padding: clamp(30px, 5vw, 58px);
-  border-radius: 26px;
+  padding: clamp(28px, 4.5vw, 48px);
+  border-radius: 22px;
   background: linear-gradient(145deg, #173f9c 0%, #2f6fed 55%, #5c97fb 100%);
-  box-shadow: 0 24px 60px rgb(29 72 157 / 20%);
+  box-shadow: 0 20px 50px rgb(29 72 157 / 18%);
   color: #fff;
 }
 
@@ -174,17 +184,17 @@ async function handleLogout(): Promise<void> {
 }
 
 .welcome-card h1 {
-  margin: 17px 0 0;
-  font-size: clamp(29px, 3.2vw, 42px);
+  margin: 14px 0 0;
+  font-size: clamp(27px, 3vw, 39px);
   font-weight: 650;
   letter-spacing: -0.035em;
 }
 
 .welcome-card__desc {
-  max-width: 560px;
-  margin: 15px 0 0;
-  color: rgb(255 255 255 / 68%);
-  font-size: 14px;
+  max-width: 540px;
+  margin: 14px 0 0;
+  color: rgb(255 255 255 / 66%);
+  font-size: 13.5px;
   line-height: 1.85;
 }
 
@@ -192,7 +202,7 @@ async function handleLogout(): Promise<void> {
   display: flex;
   flex-wrap: wrap;
   gap: 34px;
-  margin-top: 36px;
+  margin-top: 32px;
 }
 
 .welcome-card__meta div {
@@ -202,18 +212,18 @@ async function handleLogout(): Promise<void> {
 }
 
 .welcome-card__meta span {
-  color: rgb(255 255 255 / 48%);
-  font-size: 11px;
+  color: rgb(255 255 255 / 46%);
+  font-size: 10.5px;
 }
 
 .welcome-card__meta strong {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
 }
 
 .welcome-card__visual {
   display: flex;
-  min-height: 230px;
+  min-height: 220px;
   align-items: center;
   justify-content: center;
 }
@@ -225,16 +235,16 @@ async function handleLogout(): Promise<void> {
 }
 
 .visual-ring--outer {
-  width: 280px;
-  height: 280px;
+  width: 270px;
+  height: 270px;
   box-shadow:
-    0 0 0 34px rgb(255 255 255 / 3%),
-    0 0 0 70px rgb(255 255 255 / 2%);
+    0 0 0 32px rgb(255 255 255 / 3%),
+    0 0 0 68px rgb(255 255 255 / 2%);
 }
 
 .visual-ring--inner {
-  width: 188px;
-  height: 188px;
+  width: 178px;
+  height: 178px;
   border-color: rgb(255 255 255 / 24%);
 }
 
@@ -242,8 +252,8 @@ async function handleLogout(): Promise<void> {
   position: relative;
   z-index: 1;
   display: flex;
-  width: 154px;
-  height: 154px;
+  width: 146px;
+  height: 146px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -255,101 +265,162 @@ async function handleLogout(): Promise<void> {
 }
 
 .visual-core span {
-  color: rgb(255 255 255 / 52%);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  color: rgb(255 255 255 / 50%);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
 }
 
 .visual-core strong {
-  max-width: 94px;
   margin-top: 8px;
   font-size: 13px;
   font-weight: 550;
-  line-height: 1.55;
 }
 
-.next-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 18px;
-}
-
-.next-card {
-  padding: 24px;
-  border: 1px solid #e8edf4;
-  border-radius: 18px;
-  background: #fff;
-}
-
-.next-card__index {
-  color: #a2adbb;
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-}
-
-.next-card h2 {
-  margin: 13px 0 0;
-  color: #263242;
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.next-card p {
-  margin: 8px 0 0;
-  color: #8a96a5;
-  font-size: 12.5px;
-  line-height: 1.75;
-}
-
-.home-footer {
+.quick-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: min(1180px, calc(100% - 40px));
-  margin: auto auto 0;
-  padding: 28px 0;
-  color: #a4aeba;
-  font-size: 11px;
+  margin: 24px 0 12px;
+}
+
+.quick-head h2 {
+  margin: 0;
+  color: #2a3748;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.quick-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 18px;
+  border: 1px solid #e8edf4;
+  border-radius: 15px;
+  background: #fff;
+  color: #2c394a;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+  animation: card-in 0.35s ease both;
+}
+
+.quick-card:hover {
+  border-color: #cbd9f6;
+  box-shadow: 0 8px 24px rgb(40 78 145 / 8%);
+  transform: translateY(-2px);
+}
+
+.quick-card__icon {
+  display: flex;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #edf3ff;
+  color: #2f6fed;
+}
+
+.quick-card__body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.quick-card__body strong {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.quick-card__body span {
+  overflow: hidden;
+  color: #929dab;
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quick-card__arrow {
+  display: flex;
+  transform: rotate(-90deg);
+  color: #b3bcc7;
+}
+
+.tip-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 18px;
+  padding: 18px 20px;
+  border: 1px solid #e7ecf4;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.tip-card strong {
+  color: #344254;
+  font-size: 12.5px;
+}
+
+.tip-card p {
+  margin: 5px 0 0;
+  color: #99a3b1;
+  font-size: 11.5px;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (max-width: 900px) {
   .welcome-card {
     grid-template-columns: 1fr;
-    min-height: 0;
   }
 
   .welcome-card__visual {
     display: none;
   }
 
-  .next-grid {
+  .quick-grid {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 560px) {
-  .home-header {
-    padding: 15px 18px;
-  }
-
-  .home-main {
-    width: calc(100% - 28px);
-    padding: 20px 0;
-  }
-
   .welcome-card {
-    padding: 26px 22px;
-    border-radius: 20px;
+    padding: 25px 21px;
+    border-radius: 18px;
   }
 
   .welcome-card__meta {
-    gap: 22px;
+    gap: 20px;
   }
 
-  .home-footer {
-    width: calc(100% - 28px);
+  .tip-card {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 </style>

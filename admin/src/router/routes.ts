@@ -1,6 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router';
+import BaseLayout from '@/layouts/base-layout/index.vue';
 
-/** 基础路由：7.4 接入布局后会替换首页壳层。 */
+/** 管理端路由。 */
 export const routes: RouteRecordRaw[] = [
   {
     path: '/login',
@@ -10,13 +11,35 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/',
-    redirect: '/home'
-  },
-  {
-    path: '/home',
-    name: 'home',
-    component: () => import('@/views/home/index.vue'),
-    meta: { title: '首页', requiresAuth: true, roles: ['admin', 'chef'] }
+    component: BaseLayout,
+    redirect: '/home',
+    meta: { title: '管理后台', requiresAuth: true },
+    children: [
+      {
+        path: 'home',
+        name: 'home',
+        component: () => import('@/views/home/index.vue'),
+        meta: { title: '首页', requiresAuth: true, roles: ['admin', 'chef'] }
+      },
+      {
+        path: 'employees',
+        name: 'employees',
+        component: () => import('@/views/employees/index.vue'),
+        meta: { title: '员工管理', requiresAuth: true, roles: ['admin'] }
+      },
+      {
+        path: 'departments',
+        name: 'departments',
+        component: () => import('@/views/departments/index.vue'),
+        meta: { title: '部门管理', requiresAuth: true, roles: ['admin'] }
+      },
+      {
+        path: 'canteen',
+        name: 'canteen',
+        component: () => import('@/views/canteen/index.vue'),
+        meta: { title: '食堂管理', requiresAuth: true, roles: ['admin', 'chef'] }
+      }
+    ]
   },
   {
     path: '/403',
