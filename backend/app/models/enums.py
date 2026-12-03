@@ -67,11 +67,3 @@ class WishStatus:
     READ = 'read'
     ADOPTED = 'adopted'
     REJECTED = 'rejected'
-
-
-class TimeSlot:
-    """时间段"""
-
-    MORNING = 'morning'
-    AFTERNOON = 'afternoon'
-    EVENING = 'evening'

@@ -70,6 +70,36 @@ export const routes: RouteRecordRaw[] = [
         meta: { title: '心愿菜单', requiresAuth: true, roles: ['admin', 'chef'] }
       },
       {
+        path: 'checkin/exercise',
+        name: 'checkin-exercise',
+        component: () => import('@/views/checkin/exercise/index.vue'),
+        meta: { title: '运动打卡', requiresAuth: true, roles: ['admin'] }
+      },
+      {
+        path: 'checkin/quarterly',
+        name: 'checkin-quarterly',
+        component: () => import('@/views/checkin/quarterly/index.vue'),
+        meta: { title: '季度任务', requiresAuth: true, roles: ['admin'] }
+      },
+      {
+        path: 'checkin/certificates',
+        name: 'checkin-certificates',
+        component: () => import('@/views/checkin/certificates/index.vue'),
+        meta: { title: '证书审核', requiresAuth: true, roles: ['admin'] }
+      },
+      {
+        path: 'checkin/leaves',
+        name: 'checkin-leaves',
+        component: () => import('@/views/checkin/leaves/index.vue'),
+        meta: { title: '请假审核', requiresAuth: true, roles: ['admin'] }
+      },
+      {
+        path: 'checkin/sport-types',
+        name: 'checkin-sport-types',
+        component: () => import('@/views/checkin/sport-types/index.vue'),
+        meta: { title: '运动项目', requiresAuth: true, roles: ['admin'] }
+      },
+      {
         path: 'settings',
         name: 'settings',
         component: () => import('@/views/settings/index.vue'),

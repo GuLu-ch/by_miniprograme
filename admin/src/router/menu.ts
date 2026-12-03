@@ -99,6 +99,55 @@ export const ADMIN_MENU: AdminMenuItem[] = [
     ]
   },
   {
+    key: 'checkin-group',
+    label: '打卡管理',
+    icon: 'check-circle',
+    description: '运动任务、季度任务、证书与请假审核',
+    roles: ['admin'],
+    children: [
+      {
+        key: 'checkin-exercise',
+        routeName: 'checkin-exercise',
+        label: '运动打卡',
+        icon: 'stats',
+        description: '发布运动任务并审核打卡记录',
+        roles: ['admin']
+      },
+      {
+        key: 'checkin-quarterly',
+        routeName: 'checkin-quarterly',
+        label: '季度任务',
+        icon: 'calendar',
+        description: '发布季度任务并审核任务打卡',
+        roles: ['admin']
+      },
+      {
+        key: 'checkin-certificates',
+        routeName: 'checkin-certificates',
+        label: '证书审核',
+        icon: 'shield',
+        description: '审核员工提交的从业证书',
+        roles: ['admin']
+      },
+      {
+        key: 'checkin-leaves',
+        routeName: 'checkin-leaves',
+        label: '请假审核',
+        icon: 'user',
+        description: '审核女性员工的运动请假',
+        roles: ['admin']
+      },
+      {
+        key: 'checkin-sport-types',
+        routeName: 'checkin-sport-types',
+        label: '运动项目',
+        icon: 'settings',
+        description: '维护员工打卡可选的运动项目',
+        roles: ['admin']
+      }
+    ]
+  },
+  {
     key: 'settings',
     routeName: 'settings',
     label: '总体设置',

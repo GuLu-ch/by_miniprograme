@@ -151,6 +151,12 @@ async function handleQuickAction(action: QuickAction): Promise<void> {
   }
 }
 
+/** 功能导航点击：分组菜单跳转到第一个子菜单。 */
+async function handleModuleClick(item: (typeof ADMIN_MENU)[number]): Promise<void> {
+  const target = item.routeName ?? item.children?.[0]?.routeName;
+  if (target) await router.push({ name: target });
+}
+
 onMounted(loadOverview);
 </script>
 
@@ -205,9 +211,9 @@ onMounted(loadOverview);
         <NList :show-divider="true" class="module-list">
           <NListItem
             v-for="item in modules"
-            :key="item.routeName"
+            :key="item.key"
             class="module-item"
-            @click="router.push({ name: item.routeName })"
+            @click="handleModuleClick(item)"
           >
             <template #prefix>
               <span class="module-icon">
