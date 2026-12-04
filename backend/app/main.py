@@ -47,6 +47,8 @@ logger = logging.getLogger(__name__)
 # 查询串中不允许写入日志的字段
 SENSITIVE_QUERY_KEYS = {'code', 'token', 'password'}
 PHONE_PATTERN = re.compile(r'^1[3-9]\d{9}$')
+# 外部探活工具会频繁请求这些路径，不写入业务日志，避免刷屏
+NOISE_PATHS = {'/v1/models', '/favicon.ico'}
 
 
 def _safe_query(request: Request) -> str:
@@ -125,6 +127,10 @@ async def log_requests(request: Request, call_next):
         raise
 
     elapsed = (time.perf_counter() - started) * 1000
+    response.headers['X-Process-Time'] = f'{elapsed:.0f}ms'
+    if request.url.path in NOISE_PATHS:
+        return response
+
     status = response.status_code
     level = logging.INFO if status < 400 else logging.WARNING
     logger.log(
@@ -137,7 +143,6 @@ async def log_requests(request: Request, call_next):
         user_id,
         _safe_query(request),
     )
-    response.headers['X-Process-Time'] = f'{elapsed:.0f}ms'
     return response
 
 
@@ -172,7 +177,8 @@ async def handle_http_exception(request: Request, exc: StarletteHTTPException) -
     code_map = {401: 1001, 403: 1002, 404: 1003}
     code = code_map.get(exc.status_code, 2001 if exc.status_code < 500 else 5000)
     message = '资源不存在' if exc.status_code == 404 else str(exc.detail)
-    logger.warning('HTTP 异常 %s %s status=%s', request.method, request.url.path, exc.status_code)
+    if request.url.path not in NOISE_PATHS:
+        logger.warning('HTTP 异常 %s %s status=%s', request.method, request.url.path, exc.status_code)
     return fail(code, message, exc.status_code)
 
 

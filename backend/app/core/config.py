@@ -71,11 +71,11 @@ class Settings(BaseSettings):
         problems: list[str] = []
         if self.secret_key == 'dev-secret-change-me' or len(self.secret_key) < 32:
             problems.append('SECRET_KEY 必须设置为至少 32 位的随机值')
-        if self.use_mock_wx or not self.wx_appid or not self.wx_secret:
+        if self.wx_mock or not self.wx_appid or not self.wx_secret:
             problems.append('必须配置 WX_APPID、WX_SECRET，并关闭 WX_MOCK')
         if self.seed_demo_data:
             problems.append('正式环境必须设置 SEED_DEMO_DATA=false，禁止写入演示账号')
-        if not self.cors_origins or self.cors_origins.strip() == '*':
+        if not self.cors_origins or '*' in self.allowed_origins:
             problems.append('正式环境必须通过 CORS_ORIGINS 配置明确的前端域名')
         if problems:
             raise RuntimeError('正式环境配置不安全：' + '；'.join(problems))
